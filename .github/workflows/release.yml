@@ -1,0 +1,153 @@
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - name: Build
+        run: cargo build --release
+      - name: Stage installer files
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force installer/app/bin | Out-Null
+          Copy-Item target/release/ovozmatn.exe installer/app/OvozMatn.exe
+          Copy-Item LICENSE installer/app/LICENSE.txt
+          Copy-Item installer/THIRD-PARTY.txt installer/app/THIRD-PARTY.txt
+          Copy-Item installer/README.txt installer/app/README.txt
+          Copy-Item assets/icon.ico installer/icon.ico
+          Invoke-WebRequest https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-lgpl.zip -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg
+          $ff = Get-ChildItem -Recurse ffmpeg -Filter ffmpeg.exe | Select-Object -First 1
+          Copy-Item $ff.FullName installer/app/bin/ffmpeg.exe
+          $lic = Get-ChildItem -Recurse ffmpeg -Filter LICENSE.txt | Select-Object -First 1
+          Copy-Item $lic.FullName installer/app/bin/FFMPEG-LICENSE.txt
+          Invoke-WebRequest https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe -OutFile installer/app/bin/yt-dlp.exe
+          (Get-Content installer/installer.nsi) -replace '!define VER ".*"', "!define VER `"$v`"" | Set-Content installer/installer.nsi
+          "VER=$v" >> $env:GITHUB_ENV
+      - name: Build installer (NSIS)
+        shell: pwsh
+        run: |
+          $m = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $m)) { choco install nsis -y --no-progress }
+          & $m /INPUTCHARSET UTF8 installer/installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Portable zip
+        shell: pwsh
+        run: Compress-Archive -Path installer/app/* -DestinationPath "OvozMatn-$env:VER-windows-portable.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            installer/OvozMatn-Setup-*.exe
+            OvozMatn-*-windows-portable.zip
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - name: System libraries
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libasound2-dev libxdo-dev libxkbcommon-dev libx11-dev libxcb1-dev libxi-dev libxtst-dev
+      - name: Build
+        run: cargo build --release
+      - name: Package .deb and tar.gz
+        run: |
+          V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          echo "VER=$V" >> $GITHUB_ENV
+          # .deb
+          D=pkg/ovozmatn_${V}_amd64
+          mkdir -p $D/DEBIAN $D/usr/bin $D/usr/share/applications $D/usr/share/icons/hicolor/512x512/apps $D/usr/share/doc/ovozmatn
+          cp target/release/ovozmatn $D/usr/bin/
+          cp packaging/linux/ovozmatn.desktop $D/usr/share/applications/
+          cp packaging/linux/ovozmatn.png $D/usr/share/icons/hicolor/512x512/apps/ovozmatn.png
+          cp LICENSE installer/THIRD-PARTY.txt $D/usr/share/doc/ovozmatn/
+          cat > $D/DEBIAN/control <<CTL
+          Package: ovozmatn
+          Version: $V
+          Section: sound
+          Priority: optional
+          Architecture: amd64
+          Depends: ffmpeg, libasound2 | libasound2t64, libwayland-client0, libffi8
+          Recommends: yt-dlp
+          Maintainer: OvozMatn <ovozmatn@users.noreply.github.com>
+          Homepage: https://github.com/${{ github.repository }}
+          Description: O'zbekcha ovozni matnga aylantirish (internetsiz)
+           Telegram'ning ochiq tinyasr modeli asosida: fayllar, havolalar, diktovka, SRT eksport.
+          CTL
+          sed -i 's/^          //' $D/DEBIAN/control
+          dpkg-deb --build --root-owner-group $D
+          mv pkg/ovozmatn_${V}_amd64.deb .
+          # tar.gz
+          mkdir -p ovozmatn-$V && cp target/release/ovozmatn LICENSE packaging/linux/ovozmatn.desktop packaging/linux/ovozmatn.png ovozmatn-$V/
+          tar czf ovozmatn-${V}-linux-x86_64.tar.gz ovozmatn-$V
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            ovozmatn_*_amd64.deb
+            ovozmatn-*-linux-x86_64.tar.gz
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable && rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Build (Apple Silicon + Intel)
+        run: |
+          cargo build --release --target aarch64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin
+          lipo -create -output ovozmatn target/aarch64-apple-darwin/release/ovozmatn target/x86_64-apple-darwin/release/ovozmatn
+      - name: App bundle and DMG
+        run: |
+          V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          APP=OvozMatn.app
+          mkdir -p $APP/Contents/MacOS $APP/Contents/Resources/bin
+          cp ovozmatn $APP/Contents/MacOS/ovozmatn
+          sed "s/__VERSION__/$V/g" packaging/macos/Info.plist > $APP/Contents/Info.plist
+          cp assets/icon.icns $APP/Contents/Resources/icon.icns
+          # yt-dlp (macOS uchun bitta fayl)
+          curl -sL -o $APP/Contents/MacOS/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
+          chmod +x $APP/Contents/MacOS/yt-dlp
+          codesign --force --deep --sign - $APP
+          mkdir dmg && cp -R $APP dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname OvozMatn -srcfolder dmg -ov -format UDZO OvozMatn-${V}-macos-universal.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: OvozMatn-*-macos-universal.dmg
+
+  release:
+    needs: [windows, linux, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          mapfile -t F < <(find dist -type f)
+          ls -la "${F[@]}"
+          if gh release view "$V" >/dev/null 2>&1; then
+            gh release upload "$V" "${F[@]}" --clobber
+          else
+            gh release create "$V" "${F[@]}" --target "$GITHUB_SHA" --title "OvozMatn ${V#v}" --notes "O'zbekcha ovozni internetsiz matnga aylantiruvchi dastur. Windows: .exe, macOS: .dmg, Linux: .deb yoki .tar.gz"
+          fi

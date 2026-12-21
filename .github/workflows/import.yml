@@ -1,0 +1,37 @@
+name: Import source
+# Bir martalik: yuklangan paketni ochib, repo fayllariga aylantiradi.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        run: |
+          cat import.part* > /tmp/src.tgz
+          tar xzf /tmp/src.tgz
+          git rm -q --cached import.part* && rm import.part*
+          mkdir -p assets/models && cd assets/models
+          for m in uz.tzf silero_vad.onnx tinypar.tpar; do
+            curl -fsSL "https://raw.githubusercontent.com/dkaraush/tinyasr/27a9038d667b49350b529dfcadb45c210f98be75/models/$m.gz" | gunzip > "$m"
+          done
+          sha256sum -c <<'SUM'
+          1d792a998e99f902e9fb5222efcbf9c0672bcd933f7b547f796dc5e29586058a  uz.tzf
+          f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31  silero_vad.onnx
+          0a1d94dd4580a67ba3a38946ff66681e2640bf02e411604410a12b6103896ac9  tinypar.tpar
+          SUM
+      - name: Commit and start the builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "OvozMatn 1.0.0: Windows, macOS, Linux; sayt va video"
+          git push
+          gh workflow run pages.yml --ref main
+          gh workflow run release.yml --ref main
