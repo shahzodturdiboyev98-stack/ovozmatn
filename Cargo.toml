@@ -1,0 +1,50 @@
+[package]
+name = "ovozmatn"
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "O'zbekcha ovozni matnga aylantiruvchi dastur (Telegram tinyasr modeli asosida)"
+
+[dependencies]
+tinyasr = { path = "third_party_tinyasr" }
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "persistence", "x11"] }
+egui = { version = "0.38", features = ["monochrome_emoji_fonts"] }
+cpal = "0.18"
+global-hotkey = "0.11"
+tray-icon = "0.28"
+arboard = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+rfd = "0.18"
+dirs = "7"
+crossbeam-channel = "0.5"
+parking_lot = "0.13"
+chrono = { version = "0.4", features = ["clock", "std"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+ureq = { version = "3", features = ["json"] }
+docx-rs = "0.4"
+genpdf = "0.2"
+tract-onnx = "0.23"
+rustfft = "6"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Threading", "Win32_System_Registry", "Win32_System_Console"] }
+winreg = "0.56"
+
+[target.'cfg(not(windows))'.dependencies]
+enigo = "0.6"
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.fast]
+inherits = "release"
+lto = false
+codegen-units = 16

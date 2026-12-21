@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=OvozMatn
+GenericName=Speech to text
+Comment=O'zbekcha ovozni matnga aylantirish (internetsiz)
+Comment[ru]=Распознавание узбекской речи (офлайн)
+Exec=ovozmatn %F
+Icon=ovozmatn
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+MimeType=audio/mpeg;audio/mp4;audio/x-wav;audio/ogg;audio/opus;audio/flac;video/mp4;video/quicktime;video/webm;video/x-matroska;
+Keywords=transcribe;dictation;uzbek;speech;srt;
+StartupWMClass=ovozmatn

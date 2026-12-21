@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OvozMatn — o'zbekcha ovozni matnga aylantirish</title>
+<meta name="claude:search" content="Landing page for OvozMatn, a free offline desktop app that turns Uzbek speech into text. Visitors watch an explainer video, see app screenshots, read features in Uzbek, Russian or English, and download it for Windows, macOS or Linux.">
+<meta name="description" content="OvozMatn: o'zbekcha nutqni internetsiz va bepul matnga aylantiradigan ochiq manbali dastur. Diktovka, fayllar, Instagram/YouTube havolalari, Premiere uchun SRT. Windows, macOS, Linux.">
+<meta property="og:title" content="OvozMatn — Gapiring. Matn tayyor.">
+<meta property="og:description" content="O'zbekcha nutqni internetsiz, bepul matnga aylantiruvchi dastur.">
+<meta property="og:image" content="assets/explainer-poster.jpg">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4F2F0;--ink:#111;--sub:#5c5c5c;--line:rgba(0,0,0,.09);--orange:#F06106;--card:#fff;--blue:#2F8CEB}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.grid-bg{background:linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px) 0 0/80px 80px,linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px) 0 0/80px 80px,var(--paper)}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:14px 24px;font-weight:600;font-size:16px;text-decoration:none;border:0;cursor:pointer;min-height:48px}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{background:#000}
+.btn.light{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.light:hover{box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h2{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.025em;margin:0 0 12px;font-weight:700}
+.lede{color:var(--sub);font-size:17px;max-width:640px;margin:0 0 40px}
+section{padding:96px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:10;background:rgba(244,242,240,.86);backdrop-filter:blur(12px) saturate(1.3);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;text-decoration:none}
+.brand img{width:32px;height:32px;border-radius:8px}
+.navl{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.navl a{text-decoration:none;color:var(--sub)}
+.navl a:hover{color:var(--ink)}
+.lang{display:flex;background:#fff;border-radius:999px;padding:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.lang button{border:0;background:none;font:600 13px Geist,sans-serif;color:var(--sub);padding:6px 10px;border-radius:999px;cursor:pointer;min-height:32px}
+.lang button.on{background:var(--ink);color:#fff}
+@media (max-width:820px){.navl{display:none}.lang{margin-left:auto}}
+</style>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo.png" alt="">OvozMatn</a>
+    <div class="navl">
+      <a href="#video" data-i="nav_video">Video</a>
+      <a href="#features" data-i="nav_features">Imkoniyatlar</a>
+      <a href="#screens" data-i="nav_screens">Ko'rinish</a>
+      <a href="#download" data-i="nav_download">Yuklab olish</a>
+      <a class="gh" href="#">GitHub</a>
+    </div>
+    <div class="lang"><button data-l="uz" class="on">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+  </div>
+</nav>
+
+<style>
+.hero{padding:76px 0 0;text-align:center}
+.tag{display:inline-flex;gap:8px;align-items:center;font:500 13px "Geist Mono",monospace;background:#fff;border-radius:999px;padding:7px 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.tag i{width:8px;height:8px;border-radius:2px;background:var(--orange)}
+.hero h1{font-size:clamp(42px,7.4vw,92px);line-height:1;letter-spacing:-.04em;margin:22px 0 18px;font-weight:700}
+.hero h1 .acc{color:var(--orange)}
+.hero p{font-size:clamp(17px,2vw,20px);color:#333;max-width:700px;margin:0 auto 30px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.small{font:500 13px "Geist Mono",monospace;color:var(--sub);margin-top:14px}
+.player{position:relative;margin:54px auto 0;max-width:1080px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.18);aspect-ratio:16/9}
+.player video{display:block;width:100%;height:100%}
+.play{position:absolute;inset:0;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;padding:0}
+.play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play .pp{position:relative;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:999px;padding:14px 22px 14px 16px;font:600 16px Geist,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-top:34%}
+.play .pp b{width:30px;height:30px;border-radius:50%;background:var(--orange);display:grid;place-items:center}
+.play .pp b:after{content:"";border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.play:hover .pp{background:#000}
+.hero .caption{font:500 13px "Geist Mono",monospace;color:var(--sub);margin:14px auto 0;text-align:center}
+</style>
+<header class="hero grid-bg" id="video">
+  <div class="wrap">
+    <span class="tag"><i></i><span data-i="hero_tag">Internetsiz · Bepul · Ochiq manbali</span></span>
+    <h1><span data-i="hero_h1a">Gapiring. Matn</span> <span class="acc" data-i="hero_h1b">tayyor.</span></h1>
+    <p data-i="hero_lead">OvozMatn o'zbekcha nutqni kompyuteringizning o'zida matnga aylantiradi: diktovka, audio va video fayllar, Instagram, YouTube va TikTok havolalari. Premiere uchun tayyor SRT bilan.</p>
+    <div class="cta">
+      <a class="btn dark" id="heroDl" href="#download"><span data-i="hero_dl">Yuklab olish</span> <span id="heroOs" class="mono" style="opacity:.7;font-size:13px"></span></a>
+      <a class="btn light gh" href="#" data-i="hero_src">GitHub'da manba kodi</a>
+    </div>
+    <div class="small">Windows 10/11 · macOS 11+ · Linux</div>
+    <div class="player">
+      <video id="vid" src="assets/ovozmatn-explainer.mp4" preload="none" playsinline controls hidden></video>
+      <button class="play" id="playBtn" aria-label="Videoni ko'rish">
+        <img src="assets/explainer-poster.jpg" alt="">
+        <span class="pp"><b></b><span data-i="play">Videoni ko'rish</span> <span class="mono" style="opacity:.6;font-size:13px">0:47</span></span>
+      </button>
+    </div>
+    <p class="caption" data-i="caption">47 soniyada: OvozMatn qanday ishlaydi</p>
+  </div>
+</header>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.feat div{background:var(--card);padding:28px 26px}
+.feat h3{margin:0 0 8px;font-size:19px;letter-spacing:-.01em}
+.feat h3:before{content:"";display:block;width:10px;height:10px;background:var(--orange);border-radius:2px;margin-bottom:16px}
+.feat p{margin:0;color:var(--sub);font-size:15.5px}
+@media (max-width:860px){.feat{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="features" style="background:#fff">
+  <div class="wrap">
+    <h2 data-i="f_h2">Kerakli hamma narsa bitta dasturda</h2>
+    <p class="lede" data-i="f_sub">Telegram'ning ochiq o'zbekcha nutq modeli asosida. Ovozingiz kompyuterdan tashqariga chiqmaydi.</p>
+    <div class="feat">
+      <div><h3 data-i="f1_h">Istalgan oynada diktovka</h3><p data-i="f1_p">Ctrl + Alt + D ni bosing va gapiring — matn Word, Telegram yoki brauzerga o'zi yoziladi.</p></div>
+      <div><h3 data-i="f2_h">Fayllar va havolalar</h3><p data-i="f2_p">MP3, MP4, MOV, WAV… yoki Instagram, YouTube, TikTok, X havolasini qo'ying.</p></div>
+      <div><h3 data-i="f3_h">Har so'zda vaqt</h3><p data-i="f3_p">Premiere Pro uchun tayyor SRT: qatorlar to'g'ri bo'lingan, har so'z o'z soniyasida.</p></div>
+      <div><h3 data-i="f4_h">Spikerlarni ajratish</h3><p data-i="f4_p">Suhbat va podkastlarda kim qachon gapirganini avtomatik belgilaydi.</p></div>
+      <div><h3 data-i="f5_h">8 xil eksport</h3><p data-i="f5_p">TXT, SRT, VTT, DOCX, PDF, JSON, HTML va Markdown — bir bosishda.</p></div>
+      <div><h3 data-i="f6_h">Internetsiz va maxfiy</h3><p data-i="f6_p">Lotin, kirill yoki aralash yozuvda. Ro'yxatdan o'tish, obuna yoki reklama yo'q.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.steps>div{background:#fff;border-radius:16px;padding:24px;box-shadow:inset 0 0 0 1px var(--line)}
+.steps b{font:500 13px "Geist Mono",monospace;color:var(--orange)}
+.steps h3{margin:8px 0 6px;font-size:20px}
+.steps p{margin:0;color:var(--sub);font-size:15px}
+.steps .bar{height:6px;border-radius:3px;background:#eee;margin-top:18px;overflow:hidden}
+.steps .bar i{display:block;height:100%;background:var(--ink)}
+@media (max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="grid-bg">
+  <div class="wrap">
+    <h2 data-i="h_h2">Uch qadam</h2>
+    <p class="lede" data-i="h_sub">2,5 daqiqalik yozuv oddiy noutbukda taxminan 5 soniyada matnga aylanadi.</p>
+    <div class="steps">
+      <div><b>01</b><h3 data-i="s1_h">Tashlang yoki gapiring</h3><p data-i="s1_p">Fayl, havola yoki Ctrl + Alt + D bilan diktovka.</p><div class="bar"><i style="width:34%"></i></div></div>
+      <div><b>02</b><h3 data-i="s2_h">Internetsiz tanish</h3><p data-i="s2_p">Telegram modeli o'zbek imlosida, tinish belgilari bilan yozadi.</p><div class="bar"><i style="width:67%"></i></div></div>
+      <div><b>03</b><h3 data-i="s3_h">Tahrirlang va saqlang</h3><p data-i="s3_p">Xatoni shu yerda to'g'rilang, SRT yoki DOCX qilib oling.</p><div class="bar"><i style="width:100%"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.tabs button{border:0;background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font:600 14.5px Geist,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--ink);color:#fff;box-shadow:none}
+.frame{border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.14);background:#fff}
+.frame img{display:block;width:100%;height:auto;aspect-ratio:16/10}
+</style>
+<section id="screens" style="background:#fff">
+  <div class="wrap">
+    <h2 data-i="sc_h2">Oddiy va tushunarli</h2>
+    <p class="lede" data-i="sc_sub">O'zbekcha, ruscha va inglizcha interfeys. Yorug' va qorong'i mavzu.</p>
+    <div class="tabs" id="tabs"></div>
+    <div class="frame"><img id="screen" src="assets/editor_dark.webp" alt="OvozMatn" width="1440" height="900"></div>
+  </div>
+</section>
+
+<style>
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.os{background:#fff;border-radius:16px;padding:28px 24px;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column}
+.os.me{box-shadow:inset 0 0 0 2px var(--orange)}
+.os h3{margin:0;font-size:24px;letter-spacing:-.01em}
+.os .req{font:500 13px "Geist Mono",monospace;color:var(--sub);margin:6px 0 20px}
+.os .btn{justify-content:center;width:100%}
+.os .alt{display:block;margin-top:12px;font-size:14.5px;text-align:center;color:var(--ink)}
+.os .note{color:var(--sub);font-size:13.5px;margin:16px 0 0}
+.os code{background:var(--paper);padding:1px 6px;border-radius:5px;font:500 12.5px "Geist Mono",monospace}
+.me-badge{display:none;font:500 12px "Geist Mono",monospace;color:var(--orange);margin-bottom:8px}
+.os.me .me-badge{display:block}
+@media (max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="download" class="grid-bg">
+  <div class="wrap">
+    <h2 data-i="d_h2">Yuklab olish</h2>
+    <p class="lede"><span data-i="d_sub">Bepul. Ro'yxatdan o'tish shart emas.</span> <span id="ver" class="mono"></span></p>
+    <div class="dl">
+      <div class="os" id="os-win">
+        <span class="me-badge" data-i="d_me">Sizning tizimingiz</span>
+        <h3>Windows</h3><div class="req">Windows 10 / 11 · 64-bit</div>
+        <a class="btn dark" data-asset="Setup" href="#"><span data-i="d_inst">O'rnatuvchi (.exe)</span></a>
+        <a class="alt" data-asset="windows-portable" href="#" data-i="d_port">Portativ versiya (.zip)</a>
+        <p class="note" data-i="d_win">FFmpeg va yt-dlp ichida. Ogohlantirish chiqsa: «More info» → «Run anyway».</p>
+      </div>
+      <div class="os" id="os-mac">
+        <span class="me-badge" data-i="d_me">Sizning tizimingiz</span>
+        <h3>macOS</h3><div class="req">macOS 11+ · Apple Silicon + Intel</div>
+        <a class="btn dark" data-asset=".dmg" href="#"><span>OvozMatn.dmg</span></a>
+        <p class="note" data-i="d_mac">Birinchi ochishda: OvozMatn ustida o'ng tugma → «Open». Audio uchun: <code>brew install ffmpeg</code></p>
+      </div>
+      <div class="os" id="os-linux">
+        <span class="me-badge" data-i="d_me">Sizning tizimingiz</span>
+        <h3>Linux</h3><div class="req">x86_64 · Ubuntu 22.04+, Debian 12+</div>
+        <a class="btn dark" data-asset=".deb" href="#"><span>.deb (Ubuntu / Debian)</span></a>
+        <a class="alt" data-asset="linux-x86_64.tar.gz" href="#">.tar.gz</a>
+        <p class="note" data-i="d_lin">.tar.gz uchun: <code>sudo apt install ffmpeg</code></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq{max-width:800px}
+details{border-bottom:1px solid var(--line);padding:18px 2px}
+summary{font-weight:600;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--orange);font-size:22px;line-height:1}
+details[open] summary:after{content:"–"}
+details p{color:var(--sub);margin:10px 0 0}
+footer{padding:36px 0;border-top:1px solid var(--line);color:var(--sub);font-size:14px;background:#fff}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{color:var(--ink)}
+</style>
+<section id="faq" style="background:#fff">
+  <div class="wrap faq">
+    <h2 data-i="q_h2">Savollar</h2>
+    <details><summary data-i="q1">Haqiqatan bepulmi?</summary><p data-i="a1">Ha. OvozMatn ochiq manbali (GPL-3.0). Hech qanday obuna yoki reklama yo'q.</p></details>
+    <details><summary data-i="q2">Internet kerakmi?</summary><p data-i="a2">Nutqni tanish butunlay internetsiz ishlaydi. Internet faqat havolalardan video yuklashda va spikerlarni ajratish modelini bir marta yuklab olishda kerak.</p></details>
+    <details><summary data-i="q3">Qaysi model ishlatiladi?</summary><p data-i="a3">Telegram ovozli xabarlarni matnga aylantirishda ishlatadigan ochiq tinyasr modeli (o'zbekcha model kotib.ai bilan o'qitilgan). Xohlasangiz, ElevenLabs Scribe'ni o'z API kalitingiz bilan ulashingiz mumkin.</p></details>
+    <details><summary data-i="q4">Windows yoki macOS «noma'lum dastur» deb ogohlantiryapti</summary><p data-i="a4">Dastur hali raqamli imzolanmagan. Windows'da «More info → Run anyway», macOS'da OvozMatn ustida o'ng tugma → «Open» ni bosing.</p></details>
+    <details><summary data-i="q5">Ma'lumotlarim qayerda saqlanadi?</summary><p data-i="a5">Faqat sizning kompyuteringizda: tarix va sozlamalar foydalanuvchi papkasida turadi.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:var(--ink)">OvozMatn</b> · <span data-i="foot">Ochiq manbali, GPL-3.0. Nutq modeli: Telegram tinyasr.</span></div>
+    <div><a class="gh" href="#">GitHub</a> · <a class="gh-issues" href="#" data-i="foot_bug">Xato haqida xabar berish</a></div>
+  </div>
+</footer>
+
+<script>
+{
+// GitHub repozitoriyasi (egasi/nomi)
+const REPO = "shahzodturdiboyev98-stack/ovozmatn";
+const GH = "https://github.com/" + REPO;
+document.querySelectorAll(".gh").forEach(a => a.href = GH);
+document.querySelectorAll(".gh-issues").forEach(a => a.href = GH + "/issues");
+document.querySelectorAll("[data-asset]").forEach(a => a.href = GH + "/releases/latest");
+
+// video: bosilganda yuklanadi va ovozi bilan boshlanadi
+const vid = document.getElementById("vid"), pb = document.getElementById("playBtn");
+pb.addEventListener("click", () => { pb.hidden = true; vid.hidden = false; vid.play().catch(() => {}); });
+
+// foydalanuvchi tizimi
+const ua = navigator.userAgent;
+const os = /Mac/.test(ua) ? "mac" : /Android/.test(ua) ? null : /Linux|X11/.test(ua) ? "linux" : /Win/.test(ua) ? "win" : null;
+const updateHero = () => {
+  if (!os) return;
+  const card = document.getElementById("os-" + os);
+  card.classList.add("me");
+  document.getElementById("heroOs").textContent = { win: "Windows", mac: "macOS", linux: "Linux" }[os];
+  document.getElementById("heroDl").href = card.querySelector(".btn").href;
+};
+updateHero();
+
+// eng so'nggi reliz fayllari
+fetch("https://api.github.com/repos/" + REPO + "/releases/latest").then(r => r.ok ? r.json() : null).then(rel => {
+  if (!rel) return;
+  document.getElementById("ver").textContent = "· " + rel.tag_name;
+  document.querySelectorAll("[data-asset]").forEach(a => {
+    const f = rel.assets.find(x => x.name.includes(a.dataset.asset));
+    if (f) a.href = f.browser_download_url;
+  });
+  updateHero();
+}).catch(() => {});
+
+// skrinshotlar
+const SHOTS = [["t1", "editor_dark"], ["t2", "new_light"], ["t3", "queue_light"], ["t4", "dictation_light"], ["t5", "history_light"], ["t6", "settings_dark"]];
+const NAMES = { uz: ["Transkript", "Yangi", "Navbat", "Diktovka", "Tarix", "Sozlamalar"], ru: ["Расшифровка", "Новая", "Очередь", "Диктовка", "История", "Настройки"], en: ["Transcript", "New", "Queue", "Dictation", "History", "Settings"] };
+const tabs = document.getElementById("tabs"), img = document.getElementById("screen");
+let cur = 0, lang = "uz";
+const drawTabs = () => {
+  tabs.innerHTML = SHOTS.map((s, i) => `<button class="${i === cur ? "on" : ""}" data-n="${i}">${NAMES[lang][i]}</button>`).join("");
+};
+tabs.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  cur = +b.dataset.n; img.src = "assets/" + SHOTS[cur][1] + ".webp"; drawTabs();
+});
+drawTabs();
+
+// tillar
+const T = {
+  ru: {
+    nav_video:"Видео", nav_features:"Возможности", nav_screens:"Интерфейс", nav_download:"Скачать",
+    hero_tag:"Офлайн · Бесплатно · Открытый код", hero_h1a:"Говорите. Текст", hero_h1b:"готов.",
+    hero_lead:"OvozMatn переводит узбекскую речь в текст прямо на вашем компьютере: диктовка, аудио и видео, ссылки Instagram, YouTube и TikTok. С готовыми SRT для Premiere.",
+    hero_dl:"Скачать", hero_src:"Исходный код на GitHub", play:"Смотреть видео", caption:"За 47 секунд: как работает OvozMatn",
+    f_h2:"Всё нужное в одной программе", f_sub:"На открытой узбекской модели речи Telegram. Ваш голос не покидает компьютер.",
+    f1_h:"Диктовка в любом окне", f1_p:"Нажмите Ctrl + Alt + D и говорите — текст сам напечатается в Word, Telegram или браузере.",
+    f2_h:"Файлы и ссылки", f2_p:"MP3, MP4, MOV, WAV… или ссылка Instagram, YouTube, TikTok, X.",
+    f3_h:"Время каждого слова", f3_p:"Готовые SRT для Premiere Pro: правильные строки, каждое слово на своей секунде.",
+    f4_h:"Разделение спикеров", f4_p:"В интервью и подкастах автоматически отмечает, кто и когда говорил.",
+    f5_h:"8 форматов экспорта", f5_p:"TXT, SRT, VTT, DOCX, PDF, JSON, HTML и Markdown — в один клик.",
+    f6_h:"Офлайн и приватно", f6_p:"Латиница, кириллица или смешанное письмо. Без регистрации, подписок и рекламы.",
+    h_h2:"Три шага", h_sub:"Запись на 2,5 минуты распознаётся на обычном ноутбуке примерно за 5 секунд.",
+    s1_h:"Перетащите или говорите", s1_p:"Файл, ссылка или диктовка по Ctrl + Alt + D.",
+    s2_h:"Распознавание офлайн", s2_p:"Модель Telegram пишет по-узбекски грамотно, со знаками препинания.",
+    s3_h:"Правьте и сохраняйте", s3_p:"Исправьте ошибки на месте и получите SRT или DOCX.",
+    sc_h2:"Просто и понятно", sc_sub:"Интерфейс на узбекском, русском и английском. Светлая и тёмная тема.",
+    d_h2:"Скачать", d_sub:"Бесплатно. Без регистрации.", d_me:"Ваша система", d_inst:"Установщик (.exe)", d_port:"Портативная версия (.zip)",
+    d_win:"FFmpeg и yt-dlp внутри. Если появится предупреждение: «Подробнее» → «Выполнить в любом случае».",
+    d_mac:"При первом запуске: правый клик по OvozMatn → «Open». Для аудио: <code>brew install ffmpeg</code>",
+    d_lin:"Для .tar.gz: <code>sudo apt install ffmpeg</code>",
+    q_h2:"Вопросы", q1:"Правда бесплатно?", a1:"Да. OvozMatn — открытое ПО (GPL-3.0). Никаких подписок и рекламы.",
+    q2:"Нужен интернет?", a2:"Распознавание полностью офлайн. Интернет нужен только для загрузки видео по ссылке и один раз для модели разделения спикеров.",
+    q3:"Какая модель используется?", a3:"Открытая модель tinyasr, которую Telegram использует для расшифровки голосовых (узбекская модель обучена с kotib.ai). По желанию можно подключить ElevenLabs Scribe своим API-ключом.",
+    q4:"Windows или macOS предупреждает о неизвестной программе", a4:"Программа пока без цифровой подписи. В Windows нажмите «Подробнее → Выполнить в любом случае», в macOS — правый клик → «Open».",
+    q5:"Где хранятся данные?", a5:"Только на вашем компьютере, в папке пользователя.",
+    foot:"Открытый код, GPL-3.0. Модель речи: Telegram tinyasr.", foot_bug:"Сообщить об ошибке"
+  },
+  en: {
+    nav_video:"Video", nav_features:"Features", nav_screens:"Screens", nav_download:"Download",
+    hero_tag:"Offline · Free · Open source", hero_h1a:"Speak. Text is", hero_h1b:"ready.",
+    hero_lead:"OvozMatn turns Uzbek speech into text right on your computer: dictation, audio and video files, Instagram, YouTube and TikTok links. With SRT ready for Premiere.",
+    hero_dl:"Download", hero_src:"Source code on GitHub", play:"Watch the video", caption:"In 47 seconds: how OvozMatn works",
+    f_h2:"Everything in one app", f_sub:"Built on Telegram's open Uzbek speech model. Your voice never leaves the computer.",
+    f1_h:"Dictate in any window", f1_p:"Press Ctrl + Alt + D and speak — the text types itself into Word, Telegram or your browser.",
+    f2_h:"Files and links", f2_p:"MP3, MP4, MOV, WAV… or an Instagram, YouTube, TikTok or X link.",
+    f3_h:"Word-level timing", f3_p:"SRT ready for Premiere Pro: clean line breaks, every word on its second.",
+    f4_h:"Speaker separation", f4_p:"Marks who spoke when in interviews and podcasts.",
+    f5_h:"8 export formats", f5_p:"TXT, SRT, VTT, DOCX, PDF, JSON, HTML and Markdown in one click.",
+    f6_h:"Offline and private", f6_p:"Latin, Cyrillic or mixed script. No sign-up, subscription or ads.",
+    h_h2:"Three steps", h_sub:"A 2.5-minute recording is transcribed in about 5 seconds on an ordinary laptop.",
+    s1_h:"Drop or speak", s1_p:"A file, a link, or dictation with Ctrl + Alt + D.",
+    s2_h:"Offline recognition", s2_p:"Telegram's model writes proper Uzbek, with punctuation.",
+    s3_h:"Edit and save", s3_p:"Fix mistakes in place and save as SRT or DOCX.",
+    sc_h2:"Simple and clear", sc_sub:"Uzbek, Russian and English interface. Light and dark theme.",
+    d_h2:"Download", d_sub:"Free. No sign-up.", d_me:"Your system", d_inst:"Installer (.exe)", d_port:"Portable (.zip)",
+    d_win:"FFmpeg and yt-dlp included. If a warning appears: “More info” → “Run anyway”.",
+    d_mac:"First launch: right-click OvozMatn → “Open”. For audio: <code>brew install ffmpeg</code>",
+    d_lin:"For the .tar.gz: <code>sudo apt install ffmpeg</code>",
+    q_h2:"Questions", q1:"Is it really free?", a1:"Yes. OvozMatn is open source (GPL-3.0). No subscriptions, no ads.",
+    q2:"Do I need internet?", a2:"Recognition runs fully offline. Internet is only needed to download videos from links and, once, the speaker model.",
+    q3:"Which model does it use?", a3:"The open tinyasr model Telegram uses to transcribe voice messages (the Uzbek model was trained with kotib.ai). You can optionally connect ElevenLabs Scribe with your own API key.",
+    q4:"Windows or macOS warns about an unknown app", a4:"The app isn't code-signed yet. On Windows click “More info → Run anyway”; on macOS right-click → “Open”.",
+    q5:"Where is my data stored?", a5:"Only on your computer, in your user folder.",
+    foot:"Open source, GPL-3.0. Speech model: Telegram tinyasr.", foot_bug:"Report a bug"
+  }
+};
+const UZ = {};
+document.querySelectorAll("[data-i]").forEach(e => UZ[e.dataset.i] = e.innerHTML);
+const setLang = l => {
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-i]").forEach(e => {
+    const v = l === "uz" ? UZ[e.dataset.i] : T[l][e.dataset.i];
+    if (v !== undefined) e.innerHTML = v;
+  });
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  drawTabs();
+  try { localStorage.setItem("lang", l); } catch (e) {}
+};
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.l)));
+let saved = null;
+try { saved = localStorage.getItem("lang"); } catch (e) {}
+const guess = saved || "uz";
+if (guess !== "uz") setLang(guess);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+/target
+/installer/app
+/installer/icon.ico
+/installer/*.exe
+*.AppImage

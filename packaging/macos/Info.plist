@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>OvozMatn</string>
+  <key>CFBundleDisplayName</key><string>OvozMatn</string>
+  <key>CFBundleIdentifier</key><string>uz.ovozmatn.app</string>
+  <key>CFBundleExecutable</key><string>ovozmatn</string>
+  <key>CFBundleIconFile</key><string>icon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>__VERSION__</string>
+  <key>CFBundleVersion</key><string>__VERSION__</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>OvozMatn gapirganingizni matnga aylantirish uchun mikrofondan foydalanadi. Ovoz kompyuterdan tashqariga chiqmaydi.</string>
+  <key>NSAppleEventsUsageDescription</key><string>OvozMatn diktovka matnini siz ishlayotgan dasturga yozish uchun ruxsat so'raydi.</string>
+</dict>
+</plist>
