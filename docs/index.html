@@ -244,7 +244,12 @@ const REPO = "shahzodturdiboyev98-stack/ovozmatn";
 const GH = "https://github.com/" + REPO;
 document.querySelectorAll(".gh").forEach(a => a.href = GH);
 document.querySelectorAll(".gh-issues").forEach(a => a.href = GH + "/issues");
-document.querySelectorAll("[data-asset]").forEach(a => a.href = GH + "/releases/latest");
+// GitHub API cheklovga uchrasa ham ishlaydigan to'g'ridan-to'g'ri havolalar
+const FILES = {"Setup":"OvozMatn-Setup-1.0.0.exe","windows-portable":"OvozMatn-1.0.0-windows-portable.zip",".deb":"ovozmatn_1.0.0_amd64.deb","linux-x86_64.tar.gz":"ovozmatn-1.0.0-linux-x86_64.tar.gz"};
+document.querySelectorAll("[data-asset]").forEach(a => {
+  const f = FILES[a.dataset.asset];
+  a.href = GH + (f ? "/releases/download/v1.0.0/" + f : "/releases/latest");
+});
 
 // video: bosilganda yuklanadi va ovozi bilan boshlanadi
 const vid = document.getElementById("vid"), pb = document.getElementById("playBtn");
