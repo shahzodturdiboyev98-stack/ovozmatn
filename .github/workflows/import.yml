@@ -13,8 +13,9 @@ jobs:
       - name: Unpack
         run: |
           cat import.part* > /tmp/src.tgz
+          # eski manbani tozalab, yangisini ochamiz (workflow va model fayllari qoladi)
+          git ls-files | grep -v '^.github/' | xargs -d '\n' rm -f
           tar xzf /tmp/src.tgz
-          git rm -q --cached import.part* && rm import.part*
           mkdir -p assets/models && cd assets/models
           for m in uz.tzf silero_vad.onnx tinypar.tpar; do
             curl -fsSL "https://raw.githubusercontent.com/dkaraush/tinyasr/27a9038d667b49350b529dfcadb45c210f98be75/models/$m.gz" | gunzip > "$m"
@@ -30,8 +31,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          MSG=$(cat COMMIT_MSG); rm -f COMMIT_MSG
           git add -A
-          git commit -m "OvozMatn 1.0.0: Windows, macOS, Linux; sayt va video"
+          git commit -m "$MSG"
           git push
-          gh workflow run pages.yml --ref main
           gh workflow run release.yml --ref main

@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 env:
   CARGO_TERM_COLOR: always
@@ -130,8 +131,46 @@ jobs:
           name: macos
           path: OvozMatn-*-macos-universal.dmg
 
+  adobe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - name: Build the engine
+        working-directory: adobe/engine
+        run: cargo build --release --target x86_64-pc-windows-msvc
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - name: Sign the panel and build the installer
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse adobe/panel stage
+          New-Item -ItemType Directory -Force stage/bin | Out-Null
+          Copy-Item adobe/engine/target/x86_64-pc-windows-msvc/release/ovozmatn-engine.exe stage/bin/
+          Copy-Item LICENSE stage/LICENSE.txt
+          Copy-Item installer/THIRD-PARTY.txt stage/
+          # CEP faqat imzolangan panelni yuklaydi; o'zimiz yaratgan sertifikat yetarli
+          npm install --prefix tools --no-save zxp-provider@2
+          $z = (Get-ChildItem tools/node_modules/zxp-provider/bin -Recurse -Filter ZXPSignCmd.exe | Where-Object FullName -match '3\.0\.30.win64' | Select-Object -First 1).FullName
+          $pw = [guid]::NewGuid().ToString('N')
+          & $z -selfSignedCert UZ Tashkent OvozMatn OvozMatn $pw cert.p12 -validityDays 7300
+          & $z -sign stage panel.zxp cert.p12 $pw
+          if (-not (Test-Path panel.zxp)) { exit 1 }
+          Copy-Item panel.zxp panel.zip
+          Expand-Archive panel.zip -DestinationPath adobe/app
+          & $z -verify adobe/app
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $m = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $m)) { choco install nsis -y --no-progress }
+          & $m /INPUTCHARSET UTF8 adobe/installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adobe
+          path: adobe/OvozMatn-Adobe-Plugin-*.exe
+
   release:
-    needs: [windows, linux, macos]
+    needs: [windows, linux, macos, adobe]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -150,5 +189,7 @@ jobs:
           if gh release view "$V" >/dev/null 2>&1; then
             gh release upload "$V" "${F[@]}" --clobber
           else
-            gh release create "$V" "${F[@]}" --target "$GITHUB_SHA" --title "OvozMatn ${V#v}" --notes "O'zbekcha ovozni internetsiz matnga aylantiruvchi dastur. Windows: .exe, macOS: .dmg, Linux: .deb yoki .tar.gz"
+            gh release create "$V" "${F[@]}" --target "$GITHUB_SHA" --title "OvozMatn ${V#v}" --notes-file RELEASE.md
           fi
+          # saytdagi havolalar yangi fayllar chiqqandan keyin yangilansin
+          gh workflow run pages.yml --ref main
