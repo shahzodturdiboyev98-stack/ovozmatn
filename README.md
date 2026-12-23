@@ -9,7 +9,7 @@
   <a href="#yigish">Yig'ish</a>
 </p>
 
-<p align="center"><a href="docs/assets/ovozmatn-explainer.mp4"><img src="docs/assets/explainer-poster.jpg" alt="OvozMatn — 47 soniyalik video" width="900"></a></p>
+<p align="center"><a href="docs/assets/ovozmatn-video.mp4"><img src="docs/assets/explainer-poster.jpg" alt="OvozMatn — 47 soniyalik video" width="900"></a></p>
 
 <p align="center"><img src="docs/assets/editor_dark.webp" alt="OvozMatn — transkript oynasi" width="900"></p>
 
@@ -20,6 +20,7 @@
 - **Havolalar**: Instagram, YouTube, TikTok, X, LinkedIn, Facebook va yt-dlp qo'llaydigan boshqa saytlar.
 - **Eksport**: TXT, SRT (Premiere Pro), VTT, DOCX, PDF, JSON, HTML, Markdown.
 - Spikerlarni ajratish (internetsiz, CAM++), tarix, tahrirlash, navbat, shaxsiy lug'at, ixtiyoriy ElevenLabs Scribe.
+- **Premiere Pro va After Effects plagini**: timeline yoki kompozitsiyadagi gapni subtitrga aylantiradi ([batafsil](adobe/README.md)).
 - Interfeys: o'zbekcha / ruscha / inglizcha, yorug' va qorong'i mavzu.
 
 ## Yuklab olish
@@ -29,6 +30,7 @@
 | Windows 10/11 | `OvozMatn-Setup-x.y.z.exe` yoki portativ `.zip` | FFmpeg va yt-dlp ichida. SmartScreen chiqsa: *More info → Run anyway* |
 | macOS 11+ (Apple Silicon + Intel) | `OvozMatn-x.y.z-macos-universal.dmg` | Birinchi ochishda o'ng tugma → *Open*. Audio uchun `brew install ffmpeg` |
 | Linux x86_64 | `ovozmatn_x.y.z_amd64.deb`, `.tar.gz` | `.deb` ffmpeg'ni o'zi o'rnatadi; .tar.gz uchun `sudo apt install ffmpeg` |
+| Premiere Pro, After Effects (Windows) | `OvozMatn-Adobe-Plugin-x.y.z.exe` | O'rnatgach: *Window → Extensions → OvozMatn* |
 
 Hammasi [Releases](../../releases/latest) sahifasida.
 

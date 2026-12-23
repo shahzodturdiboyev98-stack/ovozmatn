@@ -276,10 +276,22 @@ pub fn insert_text(target: isize, text: &str, mode: InsertMode, restore_clipboar
     }
 }
 
-pub fn copy(text: &str) {
-    if let Ok(mut cb) = arboard::Clipboard::new() {
-        let _ = cb.set_text(text.to_string());
+/// Bitta umumiy bufer: Linux'da matn uni qo'ygan obyekt yashagunicha turadi.
+fn with_clipboard<R>(f: impl FnOnce(&mut arboard::Clipboard) -> Option<R>) -> Option<R> {
+    static CB: std::sync::Mutex<Option<arboard::Clipboard>> = std::sync::Mutex::new(None);
+    let mut g = CB.lock().ok()?;
+    if g.is_none() {
+        *g = arboard::Clipboard::new().ok();
     }
+    f(g.as_mut()?)
+}
+
+pub fn copy(text: &str) {
+    with_clipboard(|cb| cb.set_text(text.to_string()).ok());
+}
+
+pub fn paste() -> Option<String> {
+    with_clipboard(|cb| cb.get_text().ok()).map(|t| t.trim().to_string()).filter(|t| !t.is_empty())
 }
 
 pub fn open_path(p: &std::path::Path) {

@@ -3,3 +3,8 @@
 /installer/icon.ico
 /installer/*.exe
 *.AppImage
+adobe/panel/bin/*
+adobe/*.exe
+adobe/app
+*.p12
+*.zxp

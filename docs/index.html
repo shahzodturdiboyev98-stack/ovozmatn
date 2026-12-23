@@ -56,6 +56,7 @@ nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
       <a href="#video" data-i="nav_video">Video</a>
       <a href="#features" data-i="nav_features">Imkoniyatlar</a>
       <a href="#screens" data-i="nav_screens">Ko'rinish</a>
+      <a href="#plugins" data-i="nav_plugins">Plaginlar</a>
       <a href="#download" data-i="nav_download">Yuklab olish</a>
       <a class="gh" href="#">GitHub</a>
     </div>
@@ -94,7 +95,7 @@ nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
     </div>
     <div class="small">Windows 10/11 · macOS 11+ · Linux</div>
     <div class="player">
-      <video id="vid" src="assets/ovozmatn-explainer.mp4" preload="metadata" playsinline controls hidden></video>
+      <video id="vid" src="assets/ovozmatn-video.mp4" preload="metadata" playsinline controls hidden></video>
       <button class="play" id="playBtn" aria-label="Videoni ko'rish">
         <img src="assets/explainer-poster.jpg" alt="">
         <span class="pp"><b></b><span data-i="play">Videoni ko'rish</span> <span class="mono" style="opacity:.6;font-size:13px">0:47</span></span>
@@ -166,20 +167,50 @@ nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
 </section>
 
 <style>
+.plug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.plug article{background:#fff;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;display:flex;flex-direction:column}
+.plug .txt{padding:28px 26px 24px}
+.plug h3{margin:0 0 8px;font-size:24px;letter-spacing:-.01em}
+.plug p{margin:0;color:var(--sub);font-size:15.5px}
+.plug .shot{margin-top:auto;background:#e9e7e4;padding:34px 24px 0;display:flex;justify-content:center}
+.plug .shot img{display:block;width:min(100%,360px);height:auto;border-radius:10px 10px 0 0;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.plugdl{display:flex;gap:18px 24px;align-items:center;flex-wrap:wrap;margin-top:26px}
+.plugdl p{margin:0;color:var(--sub);font-size:14.5px;max-width:560px}
+@media (max-width:860px){.plug{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="plugins" class="grid-bg">
+  <div class="wrap">
+    <h2 data-i="p_h2">Premiere Pro va After Effects ichida</h2>
+    <p class="lede" data-i="p_sub">Montajdan chiqmasdan subtitr: gapni shu yerning o'zida matnga aylantiring, tuzating va joyiga qo'ying.</p>
+    <div class="plug">
+      <article><div class="txt"><h3>Premiere Pro</h3><p data-i="p_pr">Kerakli treklarni tanlaysiz, subtitr alohida trek bo'lib timeline'ga tushadi. Qatorlar soni va har qatordagi so'z yoki harf limiti o'zingizda.</p></div>
+        <div class="shot"><img src="assets/plugin_premiere.webp" width="720" height="1200" loading="lazy" alt="OvozMatn paneli Premiere Pro'da"></div></article>
+      <article><div class="txt"><h3>After Effects</h3><p data-i="p_ae">Subtitr matn layerlari bo'lib qo'yiladi. Tayyor matn layeringizni belgilab tursangiz, shrift, rang va animatsiyasi hammasiga o'tadi.</p></div>
+        <div class="shot"><img src="assets/plugin_aftereffects.webp" width="720" height="1200" loading="lazy" alt="OvozMatn paneli After Effects'da"></div></article>
+    </div>
+    <div class="plugdl">
+      <a class="btn dark" data-asset="Adobe-Plugin" href="#"><span data-i="p_dl">Plaginni yuklab olish (.exe)</span></a>
+      <p data-i="p_note">Windows uchun, bitta o'rnatgich ikkala dasturga ham qo'yadi. O'rnatgach: Window → Extensions → OvozMatn. 2026 versiyalarida sinalgan.</p>
+    </div>
+  </div>
+</section>
+
+<style>
 .dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.os{background:#fff;border-radius:16px;padding:28px 24px;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column}
+.os{background:var(--paper);border-radius:16px;padding:28px 24px;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column}
 .os.me{box-shadow:inset 0 0 0 2px var(--orange)}
 .os h3{margin:0;font-size:24px;letter-spacing:-.01em}
 .os .req{font:500 13px "Geist Mono",monospace;color:var(--sub);margin:6px 0 20px}
 .os .btn{justify-content:center;width:100%}
+.os .soon{background:#e4e1dd;color:var(--sub);cursor:default}
 .os .alt{display:block;margin-top:12px;font-size:14.5px;text-align:center;color:var(--ink)}
 .os .note{color:var(--sub);font-size:13.5px;margin:16px 0 0}
-.os code{background:var(--paper);padding:1px 6px;border-radius:5px;font:500 12.5px "Geist Mono",monospace}
+.os code{background:#fff;padding:1px 6px;border-radius:5px;font:500 12.5px "Geist Mono",monospace}
 .me-badge{display:none;font:500 12px "Geist Mono",monospace;color:var(--orange);margin-bottom:8px}
 .os.me .me-badge{display:block}
 @media (max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="download" class="grid-bg">
+<section id="download" style="background:#fff">
   <div class="wrap">
     <h2 data-i="d_h2">Yuklab olish</h2>
     <p class="lede"><span data-i="d_sub">Bepul. Ro'yxatdan o'tish shart emas.</span> <span id="ver" class="mono"></span></p>
@@ -187,15 +218,16 @@ nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
       <div class="os" id="os-win">
         <span class="me-badge" data-i="d_me">Sizning tizimingiz</span>
         <h3>Windows</h3><div class="req">Windows 10 / 11 · 64-bit</div>
-        <a class="btn dark" data-asset="Setup" href="#"><span data-i="d_inst">O'rnatuvchi (.exe)</span></a>
+        <a class="btn dark" data-asset="OvozMatn-Setup" href="#"><span data-i="d_inst">O'rnatuvchi (.exe)</span></a>
         <a class="alt" data-asset="windows-portable" href="#" data-i="d_port">Portativ versiya (.zip)</a>
         <p class="note" data-i="d_win">FFmpeg va yt-dlp ichida. Ogohlantirish chiqsa: «More info» → «Run anyway».</p>
       </div>
       <div class="os" id="os-mac">
         <span class="me-badge" data-i="d_me">Sizning tizimingiz</span>
         <h3>macOS</h3><div class="req">macOS 11+ · Apple Silicon + Intel</div>
-        <a class="btn dark" data-asset=".dmg" href="#"><span>OvozMatn.dmg</span></a>
-        <p class="note" data-i="d_mac">Birinchi ochishda: OvozMatn ustida o'ng tugma → «Open». Audio uchun: <code>brew install ffmpeg</code></p>
+        <a class="btn dark" data-asset=".dmg" href="#" id="macDl" hidden><span>OvozMatn.dmg</span></a>
+        <span class="btn soon" id="macSoon" data-i="d_soon">Tez orada</span>
+        <p class="note" data-i="d_mac" id="macNote" hidden>Birinchi ochishda: OvozMatn ustida o'ng tugma → «Open». Audio uchun: <code>brew install ffmpeg</code></p>
       </div>
       <div class="os" id="os-linux">
         <span class="me-badge" data-i="d_me">Sizning tizimingiz</span>
@@ -220,7 +252,7 @@ footer{padding:36px 0;border-top:1px solid var(--line);color:var(--sub);font-siz
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 footer a{color:var(--ink)}
 </style>
-<section id="faq" style="background:#fff">
+<section id="faq" class="grid-bg">
   <div class="wrap faq">
     <h2 data-i="q_h2">Savollar</h2>
     <details><summary data-i="q1">Haqiqatan bepulmi?</summary><p data-i="a1">Ha. OvozMatn ochiq manbali (GPL-3.0). Hech qanday obuna yoki reklama yo'q.</p></details>
@@ -246,10 +278,11 @@ const GH = "https://github.com/" + REPO;
 document.querySelectorAll(".gh").forEach(a => a.href = GH);
 document.querySelectorAll(".gh-issues").forEach(a => a.href = GH + "/issues");
 // GitHub API cheklovga uchrasa ham ishlaydigan to'g'ridan-to'g'ri havolalar
-const FILES = {"Setup":"OvozMatn-Setup-1.0.0.exe","windows-portable":"OvozMatn-1.0.0-windows-portable.zip",".deb":"ovozmatn_1.0.0_amd64.deb","linux-x86_64.tar.gz":"ovozmatn-1.0.0-linux-x86_64.tar.gz"};
+const VER = "1.1.0";
+const FILES = {"OvozMatn-Setup":`OvozMatn-Setup-${VER}.exe`,"windows-portable":`OvozMatn-${VER}-windows-portable.zip`,".deb":`ovozmatn_${VER}_amd64.deb`,"linux-x86_64.tar.gz":`ovozmatn-${VER}-linux-x86_64.tar.gz`,"Adobe-Plugin":"OvozMatn-Adobe-Plugin-1.2.0.exe"};
 document.querySelectorAll("[data-asset]").forEach(a => {
   const f = FILES[a.dataset.asset];
-  a.href = GH + (f ? "/releases/download/v1.0.0/" + f : "/releases/latest");
+  a.href = GH + (f ? "/releases/download/v" + VER + "/" + f : "/releases/latest");
 });
 
 // video: bosilganda yuklanadi va ovozi bilan boshlanadi
@@ -264,7 +297,7 @@ const updateHero = () => {
   const card = document.getElementById("os-" + os);
   card.classList.add("me");
   document.getElementById("heroOs").textContent = { win: "Windows", mac: "macOS", linux: "Linux" }[os];
-  document.getElementById("heroDl").href = card.querySelector(".btn").href;
+  document.getElementById("heroDl").href = card.querySelector("a.btn:not([hidden])")?.href || "#download";
 };
 updateHero();
 
@@ -275,6 +308,7 @@ fetch("https://api.github.com/repos/" + REPO + "/releases/latest").then(r => r.o
   document.querySelectorAll("[data-asset]").forEach(a => {
     const f = rel.assets.find(x => x.name.includes(a.dataset.asset));
     if (f) a.href = f.browser_download_url;
+    if (f && a.id === "macDl") { a.hidden = false; document.getElementById("macNote").hidden = false; document.getElementById("macSoon").hidden = true; }
   });
   updateHero();
 }).catch(() => {});
@@ -296,6 +330,10 @@ drawTabs();
 // tillar
 const T = {
   ru: {
+    nav_plugins:"Плагины", p_h2:"Внутри Premiere Pro и After Effects", p_sub:"Субтитры, не выходя из монтажа: распознайте речь прямо здесь, поправьте текст и поставьте на место.",
+    p_pr:"Выбираете нужные дорожки, и субтитры ложатся на таймлайн отдельной дорожкой. Число строк и лимит слов или букв в строке задаёте вы.",
+    p_ae:"Субтитры добавляются текстовыми слоями. Выделите свой готовый текстовый слой, и его шрифт, цвет и анимация перейдут на все.",
+    p_dl:"Скачать плагин (.exe)", p_note:"Для Windows, один установщик ставит плагин в обе программы. Затем: Window → Extensions → OvozMatn. Проверено в версиях 2026.", d_soon:"Скоро",
     nav_video:"Видео", nav_features:"Возможности", nav_screens:"Интерфейс", nav_download:"Скачать",
     hero_tag:"Офлайн · Бесплатно · Открытый код", hero_h1a:"Говорите. Текст", hero_h1b:"готов.",
     hero_lead:"OvozMatn переводит узбекскую речь в текст прямо на вашем компьютере: диктовка, аудио и видео, ссылки Instagram, YouTube и TikTok. С готовыми SRT для Premiere.",
@@ -324,6 +362,10 @@ const T = {
     foot:"Открытый код, GPL-3.0. Модель речи: Telegram tinyasr.", foot_bug:"Сообщить об ошибке"
   },
   en: {
+    nav_plugins:"Plugins", p_h2:"Inside Premiere Pro and After Effects", p_sub:"Captions without leaving your edit: transcribe right there, fix the text and drop it in place.",
+    p_pr:"Pick the tracks you need and the captions land on the timeline as their own track. You set the number of lines and the word or letter limit per line.",
+    p_ae:"Captions are added as text layers. Keep your finished text layer selected and its font, colour and animation carry over to all of them.",
+    p_dl:"Download the plugin (.exe)", p_note:"For Windows; one installer adds it to both apps. Then: Window → Extensions → OvozMatn. Tested in the 2026 versions.", d_soon:"Coming soon",
     nav_video:"Video", nav_features:"Features", nav_screens:"Screens", nav_download:"Download",
     hero_tag:"Offline · Free · Open source", hero_h1a:"Speak. Text is", hero_h1b:"ready.",
     hero_lead:"OvozMatn turns Uzbek speech into text right on your computer: dictation, audio and video files, Instagram, YouTube and TikTok links. With SRT ready for Premiere.",

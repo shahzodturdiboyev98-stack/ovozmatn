@@ -771,8 +771,22 @@ impl App {
         card(ui, p, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("🔗").font(FontId::proportional(16.0)));
-                let w = ui.available_width() - 190.0;
+                let w = (ui.available_width() - 290.0).max(160.0);
                 let te = ui.add(egui::TextEdit::singleline(&mut self.link).hint_text(tr("link_hint")).desired_width(w).margin(Margin::symmetric(10, 8)));
+                // sichqoncha bilan qo'yish: tugma yoki o'ng tugma menyusi
+                let mut paste = secondary(ui, p, tr("paste")).clicked();
+                te.context_menu(|ui| {
+                    if ui.button(tr("paste")).clicked() {
+                        paste = true;
+                        ui.close();
+                    }
+                });
+                if paste {
+                    match crate::platform::paste() {
+                        Some(t) => self.link = t.split_whitespace().collect::<Vec<_>>().join(" "),
+                        None => self.toast(tr("clip_empty").to_string(), None, true),
+                    }
+                }
                 let enter = te.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 if primary(ui, p, tr("transcribe")).clicked() || enter {
                     self.add_links();
@@ -990,6 +1004,15 @@ impl App {
         }
         if l.contains("login") || l.contains("cookies") || l.contains("sign in") || l.contains("rate-limit") || l.contains("not available") && l.contains("instagram") {
             return format!("{} ({})", tr("err_login"), e.chars().take(140).collect::<String>());
+        }
+        if l.contains("no video could be found") || l.contains("there is no video in this post") || l.contains("no video formats found") {
+            return tr("err_no_video").to_string();
+        }
+        if l.contains("unsupported url") || l.contains("is not a valid url") {
+            return tr("err_bad_url").to_string();
+        }
+        if l.contains("getaddrinfo failed") || l.contains("name resolution") || l.contains("failed to resolve") || l.contains("connection refused") || l.contains("timed out") {
+            return tr("err_network").to_string();
         }
         e.chars().take(260).collect()
     }

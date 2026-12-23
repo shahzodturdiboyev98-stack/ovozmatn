@@ -1,13 +1,13 @@
 [package]
 name = "ovozmatn"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 description = "O'zbekcha ovozni matnga aylantiruvchi dastur (Telegram tinyasr modeli asosida)"
 
 [dependencies]
 tinyasr = { path = "third_party_tinyasr" }
-eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "persistence", "x11"] }
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "persistence", "x11", "clipboard"] }
 egui = { version = "0.38", features = ["monochrome_emoji_fonts"] }
 cpal = "0.18"
 global-hotkey = "0.11"

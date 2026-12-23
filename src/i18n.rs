@@ -52,6 +52,15 @@ pub fn t(lang: Lang, key: &str) -> &'static str {
         "clear_done" => ("Tugaganlarni tozalash", "Очистить завершённые", "Clear finished"),
         "err_no_speech" => ("Nutq topilmadi", "Речь не найдена", "No speech found"),
         "err_no_audio" => ("Faylda audio yo'q", "В файле нет звука", "The file has no audio"),
+        "paste" => ("Qo'yish", "Вставить", "Paste"),
+        "clip_empty" => ("Buferda matn yo'q. Avval havoladan nusxa oling.", "В буфере нет текста. Сначала скопируйте ссылку.", "There is no text on the clipboard. Copy a link first."),
+        "err_no_video" => (
+            "Bu postda video topilmadi. Havola to'liq nusxalanganini tekshiring.",
+            "В этом посте нет видео. Проверьте, что ссылка скопирована полностью.",
+            "No video was found in this post. Check that the whole link was copied.",
+        ),
+        "err_bad_url" => ("Bu havola qo'llanmaydi", "Эта ссылка не поддерживается", "This link is not supported"),
+        "err_network" => ("Internetga ulanib bo'lmadi", "Нет подключения к интернету", "Could not connect to the internet"),
         "err_login" => (
             "Sayt kirishni talab qildi. Sozlamalarda brauzer cookie'larini yoqing.",
             "Сайт требует входа. Включите cookies браузера в настройках.",
