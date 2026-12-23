@@ -1,0 +1,39 @@
+name: macOS build
+# Alohida: Mac mashinalari navbati uzun bo'lsa, qolgan relizni kuttirib qo'ymasin.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  macos:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable && rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Build (Apple Silicon + Intel)
+        run: |
+          cargo build --release --target aarch64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin
+          lipo -create -output ovozmatn target/aarch64-apple-darwin/release/ovozmatn target/x86_64-apple-darwin/release/ovozmatn
+      - name: App bundle and DMG
+        run: |
+          V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          APP=OvozMatn.app
+          mkdir -p $APP/Contents/MacOS $APP/Contents/Resources/bin
+          cp ovozmatn $APP/Contents/MacOS/ovozmatn
+          sed "s/__VERSION__/$V/g" packaging/macos/Info.plist > $APP/Contents/Info.plist
+          cp assets/icon.icns $APP/Contents/Resources/icon.icns
+          # yt-dlp (macOS uchun bitta fayl)
+          curl -sL -o $APP/Contents/MacOS/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
+          chmod +x $APP/Contents/MacOS/yt-dlp
+          codesign --force --deep --sign - $APP
+          mkdir dmg && cp -R $APP dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname OvozMatn -srcfolder dmg -ov -format UDZO OvozMatn-${V}-macos-universal.dmg
+      - name: Add the DMG to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          gh release upload "$V" OvozMatn-*-macos-universal.dmg --clobber

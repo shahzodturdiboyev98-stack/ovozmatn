@@ -102,35 +102,6 @@ jobs:
             ovozmatn_*_amd64.deb
             ovozmatn-*-linux-x86_64.tar.gz
 
-  macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: rustup update stable && rustup default stable && rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - name: Build (Apple Silicon + Intel)
-        run: |
-          cargo build --release --target aarch64-apple-darwin
-          cargo build --release --target x86_64-apple-darwin
-          lipo -create -output ovozmatn target/aarch64-apple-darwin/release/ovozmatn target/x86_64-apple-darwin/release/ovozmatn
-      - name: App bundle and DMG
-        run: |
-          V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
-          APP=OvozMatn.app
-          mkdir -p $APP/Contents/MacOS $APP/Contents/Resources/bin
-          cp ovozmatn $APP/Contents/MacOS/ovozmatn
-          sed "s/__VERSION__/$V/g" packaging/macos/Info.plist > $APP/Contents/Info.plist
-          cp assets/icon.icns $APP/Contents/Resources/icon.icns
-          # yt-dlp (macOS uchun bitta fayl)
-          curl -sL -o $APP/Contents/MacOS/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
-          chmod +x $APP/Contents/MacOS/yt-dlp
-          codesign --force --deep --sign - $APP
-          mkdir dmg && cp -R $APP dmg/ && ln -s /Applications dmg/Applications
-          hdiutil create -volname OvozMatn -srcfolder dmg -ov -format UDZO OvozMatn-${V}-macos-universal.dmg
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: OvozMatn-*-macos-universal.dmg
-
   adobe:
     runs-on: windows-latest
     steps:
@@ -170,7 +141,7 @@ jobs:
           path: adobe/OvozMatn-Adobe-Plugin-*.exe
 
   release:
-    needs: [windows, linux, macos, adobe]
+    needs: [windows, linux, adobe]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -191,5 +162,6 @@ jobs:
           else
             gh release create "$V" "${F[@]}" --target "$GITHUB_SHA" --title "OvozMatn ${V#v}" --notes-file RELEASE.md
           fi
+          gh workflow run macos.yml --ref main
           # saytdagi havolalar yangi fayllar chiqqandan keyin yangilansin
           gh workflow run pages.yml --ref main
