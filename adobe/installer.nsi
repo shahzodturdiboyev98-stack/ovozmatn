@@ -34,7 +34,7 @@ Section
   nsExec::Exec 'taskkill /IM ovozmatn-engine.exe /F'
   RMDir /r "$INSTDIR"
   SetOutPath "$INSTDIR"
-  File /r "${SRC}/*.*"
+  File /r "${SRC}\*.*"
   CreateDirectory "${UDIR}"
   WriteUninstaller "${UDIR}\Uninstall.exe"
   WriteRegStr HKCU "${UK}" "DisplayName" "OvozMatn (Premiere Pro, After Effects)"
