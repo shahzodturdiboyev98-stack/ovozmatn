@@ -9,7 +9,7 @@
   <a href="#yigish">Yig'ish</a>
 </p>
 
-<p align="center"><a href="docs/assets/ovozmatn-video.mp4"><img src="docs/assets/explainer-poster.jpg" alt="OvozMatn — 47 soniyalik video" width="900"></a></p>
+<p align="center"><a href="docs/assets/ovozmatn-16x9.mp4"><img src="docs/assets/explainer-poster.jpg" alt="OvozMatn — 47 soniyalik video" width="900"></a></p>
 
 <p align="center"><img src="docs/assets/editor_dark.webp" alt="OvozMatn — transkript oynasi" width="900"></p>
 
