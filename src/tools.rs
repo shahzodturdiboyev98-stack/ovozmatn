@@ -64,7 +64,7 @@ pub struct Tool {
 
 pub const FFMPEG: Tool = Tool {
     name: "ffmpeg",
-    // Linux va macOS'da ffmpeg tizim paket menejeridan o'rnatiladi (apt / dnf / brew).
+    // Linux'da ffmpeg tizim paket menejeridan o'rnatiladi (apt / dnf), macOS'da .app ichida birga keladi.
     url: if cfg!(windows) { "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-lgpl.zip" } else { "" },
     in_zip: Some(if cfg!(windows) { "ffmpeg.exe" } else { "ffmpeg" }),
 };

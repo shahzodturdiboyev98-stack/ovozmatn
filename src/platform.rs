@@ -163,7 +163,13 @@ mod unix {
         release_modifiers(&mut e);
         let m = if cfg!(target_os = "macos") { Key::Meta } else { Key::Control };
         e.key(m, Direction::Press).map_err(|x| x.to_string())?;
-        let r = e.key(Key::Unicode('v'), Direction::Click).map_err(|x| x.to_string());
+        // macOS: 9 = kVK_ANSI_V. Harf bo'yicha qidirish asosiy oqimdan tashqarida dasturni yopib qo'yadi
+        // va kirill tartibida V ni topolmaydi, shuning uchun tugma kodi to'g'ridan-to'g'ri beriladi.
+        #[cfg(target_os = "macos")]
+        let v = Key::Other(9);
+        #[cfg(not(target_os = "macos"))]
+        let v = Key::Unicode('v');
+        let r = e.key(v, Direction::Click).map_err(|x| x.to_string());
         let _ = e.key(m, Direction::Release);
         r
     }
