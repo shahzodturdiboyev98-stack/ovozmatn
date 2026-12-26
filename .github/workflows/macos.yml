@@ -1,6 +1,5 @@
 name: macOS build
-# Mac serverlari kam bo'lgani uchun bir nechta turda birga ishga tushadi; qaysi biri tugasa, o'shaning DMG'si yetadi.
-# 1) build: yig'ib, o'sha Mac'da sinaydi va "mac-test" sinov relizga qo'yadi.
+# 1) build: yig'adi, "mac-test" sinov relizga qo'yadi va har xil Mac'da sinaydi.
 # 2) publish: sinovdan o'tgan DMG'ni asosiy relizga ko'chiradi.
 on:
   workflow_dispatch:
@@ -16,54 +15,87 @@ env:
   MACOSX_DEPLOYMENT_TARGET: "11.0"
   GH_TOKEN: ${{ github.token }}
 jobs:
-  macos:
+  # Har qism alohida mashinada: tezroq, xato bo'lsa faqat o'sha qism qayta ishga tushadi.
+  rust:
     if: inputs.step != 'publish'
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel, macos-15, macos-26]
+        include:
+          - { target: aarch64-apple-darwin, os: macos-15-intel }
+          - { target: x86_64-apple-darwin, os: macos-26-intel }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: rustup update stable && rustup default stable && rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - name: Build (Apple Silicon + Intel)
-        run: |
-          cargo build --release --target aarch64-apple-darwin
-          cargo build --release --target x86_64-apple-darwin
-          lipo -create -output ovozmatn target/aarch64-apple-darwin/release/ovozmatn target/x86_64-apple-darwin/release/ovozmatn
+      - run: rustup update stable && rustup default stable && rustup target add ${{ matrix.target }}
+      - run: cargo build --release --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.target }}
+          path: target/${{ matrix.target }}/release/ovozmatn
+  ffmpeg:
+    if: inputs.step != 'publish'
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/cache@v4
         id: ff
         with:
           path: ff
           key: ffmpeg-mac-${{ hashFiles('packaging/macos/ffmpeg.sh') }}
-      - name: ffmpeg
-        if: steps.ff.outputs.cache-hit != 'true'
+      - if: steps.ff.outputs.cache-hit != 'true'
         run: mkdir -p ff && bash packaging/macos/ffmpeg.sh "$PWD/ff/ffmpeg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-mac
+          path: ff
+  dmg:
+    needs: [rust, ffmpeg]
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: in
       - name: App bundle and DMG
         run: |
           V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
           APP=OvozMatn.app
           mkdir -p $APP/Contents/MacOS $APP/Contents/Resources
-          cp ovozmatn ff/ffmpeg $APP/Contents/MacOS/
+          lipo -create -output $APP/Contents/MacOS/ovozmatn in/bin-aarch64-apple-darwin/ovozmatn in/bin-x86_64-apple-darwin/ovozmatn
+          cp in/ffmpeg-mac/ffmpeg $APP/Contents/MacOS/
+          chmod +x $APP/Contents/MacOS/*
           sed "s/__VERSION__/$V/g" packaging/macos/Info.plist > $APP/Contents/Info.plist
-          cp assets/icon.icns LICENSE ff/ffmpeg-LICENSE.txt $APP/Contents/Resources/
+          cp assets/icon.icns LICENSE in/ffmpeg-mac/ffmpeg-LICENSE.txt $APP/Contents/Resources/
           codesign --force --sign - $APP/Contents/MacOS/ffmpeg
           codesign --force --sign - $APP
           mkdir dmg && cp -R $APP dmg/ && ln -s /Applications dmg/Applications
           hdiutil create -volname OvozMatn -srcfolder dmg -ov -format UDZO OvozMatn-${V}-macos-universal.dmg
-      - name: Test on this Mac
+          gh release view mac-test >/dev/null 2>&1 || gh release create mac-test --prerelease --latest=false --title "macOS (sinov)" --notes "Sinov fayllari"
+          gh release upload mac-test OvozMatn-*-macos-universal.dmg --clobber
+  test:
+    needs: dmg
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and use it like a user would
         run: |
-          bash packaging/macos/test.sh OvozMatn-*-macos-universal.dmg "$PWD/result" 2>&1 | tee test.log
+          mkdir d && gh release download mac-test -p '*macos-universal.dmg' -D d
+          bash packaging/macos/test.sh d/*.dmg "$PWD/result" 2>&1 | tee test.log
           exit ${PIPESTATUS[0]}
-      - name: Put into the test release
+      - name: Keep the log and screenshots
         if: always()
         run: |
-          O=${{ matrix.os }}; mkdir -p up
-          for f in result/*.png; do [ -f "$f" ] && cp "$f" "up/$O-$(basename "$f")"; done
-          [ -f test.log ] && cp test.log "up/$O-test.log"
-          if [ "${{ job.status }}" = success ]; then for f in OvozMatn-*.dmg; do cp "$f" "up/$O-$f"; done; fi
-          gh release view mac-test >/dev/null 2>&1 || gh release create mac-test --prerelease --latest=false --title "macOS (sinov)" --notes "Sinov fayllari" || true
+          O=${{ matrix.os }}; mkdir -p up; cp test.log "up/$O-test.log"
+          for f in result/*.png; do if [ -f "$f" ]; then cp "$f" "up/$O-$(basename "$f")"; fi; done
           gh release upload mac-test up/* --clobber
   publish:
     if: inputs.step == 'publish'
