@@ -227,7 +227,7 @@ nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
         <h3>macOS</h3><div class="req">macOS 11+ · Apple Silicon + Intel</div>
         <a class="btn dark" data-asset=".dmg" href="#" id="macDl" hidden><span>OvozMatn.dmg</span></a>
         <span class="btn soon" id="macSoon" data-i="d_soon">Tez orada</span>
-        <p class="note" data-i="d_mac" id="macNote" hidden>Birinchi ochishda: OvozMatn ustida o'ng tugma → «Open». Audio uchun: <code>brew install ffmpeg</code></p>
+        <p class="note" data-i="d_mac" id="macNote" hidden>OvozMatn'ni Applications'ga torting. Birinchi ochishda Mac ogohlantiradi: «Done» ni bosing, so'ng System Settings → Privacy &amp; Security → «Open Anyway».</p>
       </div>
       <div class="os" id="os-linux">
         <span class="me-badge" data-i="d_me">Sizning tizimingiz</span>
@@ -258,7 +258,7 @@ footer a{color:var(--ink)}
     <details><summary data-i="q1">Haqiqatan bepulmi?</summary><p data-i="a1">Ha. OvozMatn ochiq manbali (GPL-3.0). Hech qanday obuna yoki reklama yo'q.</p></details>
     <details><summary data-i="q2">Internet kerakmi?</summary><p data-i="a2">Nutqni tanish butunlay internetsiz ishlaydi. Internet faqat havolalardan video yuklashda va spikerlarni ajratish modelini bir marta yuklab olishda kerak.</p></details>
     <details><summary data-i="q3">Qaysi model ishlatiladi?</summary><p data-i="a3">Telegram ovozli xabarlarni matnga aylantirishda ishlatadigan ochiq tinyasr modeli (o'zbekcha model kotib.ai bilan o'qitilgan). Xohlasangiz, ElevenLabs Scribe'ni o'z API kalitingiz bilan ulashingiz mumkin.</p></details>
-    <details><summary data-i="q4">Windows yoki macOS «noma'lum dastur» deb ogohlantiryapti</summary><p data-i="a4">Dastur hali raqamli imzolanmagan. Windows'da «More info → Run anyway», macOS'da OvozMatn ustida o'ng tugma → «Open» ni bosing.</p></details>
+    <details><summary data-i="q4">Windows yoki macOS «noma'lum dastur» deb ogohlantiryapti</summary><p data-i="a4">Dastur hali raqamli imzolanmagan. Windows'da «More info → Run anyway», macOS'da System Settings → Privacy &amp; Security → «Open Anyway» ni bosing.</p></details>
     <details><summary data-i="q5">Ma'lumotlarim qayerda saqlanadi?</summary><p data-i="a5">Faqat sizning kompyuteringizda: tarix va sozlamalar foydalanuvchi papkasida turadi.</p></details>
   </div>
 </section>
@@ -352,12 +352,12 @@ const T = {
     sc_h2:"Просто и понятно", sc_sub:"Интерфейс на узбекском, русском и английском. Светлая и тёмная тема.",
     d_h2:"Скачать", d_sub:"Бесплатно. Без регистрации.", d_me:"Ваша система", d_inst:"Установщик (.exe)", d_port:"Портативная версия (.zip)",
     d_win:"FFmpeg и yt-dlp внутри. Если появится предупреждение: «Подробнее» → «Выполнить в любом случае».",
-    d_mac:"При первом запуске: правый клик по OvozMatn → «Open». Для аудио: <code>brew install ffmpeg</code>",
+    d_mac:"Перетащите OvozMatn в Applications. При первом запуске Mac покажет предупреждение: нажмите «Готово», затем Системные настройки → Конфиденциальность и безопасность → «Всё равно открыть».",
     d_lin:"Для .tar.gz: <code>sudo apt install ffmpeg</code>",
     q_h2:"Вопросы", q1:"Правда бесплатно?", a1:"Да. OvozMatn — открытое ПО (GPL-3.0). Никаких подписок и рекламы.",
     q2:"Нужен интернет?", a2:"Распознавание полностью офлайн. Интернет нужен только для загрузки видео по ссылке и один раз для модели разделения спикеров.",
     q3:"Какая модель используется?", a3:"Открытая модель tinyasr, которую Telegram использует для расшифровки голосовых (узбекская модель обучена с kotib.ai). По желанию можно подключить ElevenLabs Scribe своим API-ключом.",
-    q4:"Windows или macOS предупреждает о неизвестной программе", a4:"Программа пока без цифровой подписи. В Windows нажмите «Подробнее → Выполнить в любом случае», в macOS — правый клик → «Open».",
+    q4:"Windows или macOS предупреждает о неизвестной программе", a4:"Программа пока без цифровой подписи. В Windows нажмите «Подробнее → Выполнить в любом случае», в macOS — Системные настройки → Конфиденциальность и безопасность → «Всё равно открыть».",
     q5:"Где хранятся данные?", a5:"Только на вашем компьютере, в папке пользователя.",
     foot:"Открытый код, GPL-3.0. Модель речи: Telegram tinyasr.", foot_bug:"Сообщить об ошибке"
   },
@@ -384,12 +384,12 @@ const T = {
     sc_h2:"Simple and clear", sc_sub:"Uzbek, Russian and English interface. Light and dark theme.",
     d_h2:"Download", d_sub:"Free. No sign-up.", d_me:"Your system", d_inst:"Installer (.exe)", d_port:"Portable (.zip)",
     d_win:"FFmpeg and yt-dlp included. If a warning appears: “More info” → “Run anyway”.",
-    d_mac:"First launch: right-click OvozMatn → “Open”. For audio: <code>brew install ffmpeg</code>",
+    d_mac:"Drag OvozMatn to Applications. On first launch macOS shows a warning: click “Done”, then System Settings → Privacy &amp; Security → “Open Anyway”.",
     d_lin:"For the .tar.gz: <code>sudo apt install ffmpeg</code>",
     q_h2:"Questions", q1:"Is it really free?", a1:"Yes. OvozMatn is open source (GPL-3.0). No subscriptions, no ads.",
     q2:"Do I need internet?", a2:"Recognition runs fully offline. Internet is only needed to download videos from links and, once, the speaker model.",
     q3:"Which model does it use?", a3:"The open tinyasr model Telegram uses to transcribe voice messages (the Uzbek model was trained with kotib.ai). You can optionally connect ElevenLabs Scribe with your own API key.",
-    q4:"Windows or macOS warns about an unknown app", a4:"The app isn't code-signed yet. On Windows click “More info → Run anyway”; on macOS right-click → “Open”.",
+    q4:"Windows or macOS warns about an unknown app", a4:"The app isn't code-signed yet. On Windows click “More info → Run anyway”; on macOS go to System Settings → Privacy &amp; Security → “Open Anyway”.",
     q5:"Where is my data stored?", a5:"Only on your computer, in your user folder.",
     foot:"Open source, GPL-3.0. Speech model: Telegram tinyasr.", foot_bug:"Report a bug"
   }
