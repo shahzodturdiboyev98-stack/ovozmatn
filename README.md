@@ -28,7 +28,7 @@
 | Tizim | Fayl | Izoh |
 |---|---|---|
 | Windows 10/11 | `OvozMatn-Setup-x.y.z.exe` yoki portativ `.zip` | FFmpeg va yt-dlp ichida. SmartScreen chiqsa: *More info → Run anyway* |
-| macOS 11+ (Apple Silicon + Intel) | `OvozMatn-x.y.z-macos-universal.dmg` | Birinchi ochishda o'ng tugma → *Open*. Audio uchun `brew install ffmpeg` |
+| macOS 11+ (Apple Silicon + Intel) | `OvozMatn-x.y.z-macos-universal.dmg` | FFmpeg ichida. Birinchi ochishda: *System Settings → Privacy & Security → Open Anyway* |
 | Linux x86_64 | `ovozmatn_x.y.z_amd64.deb`, `.tar.gz` | `.deb` ffmpeg'ni o'zi o'rnatadi; .tar.gz uchun `sudo apt install ffmpeg` |
 | Premiere Pro, After Effects (Windows) | `OvozMatn-Adobe-Plugin-x.y.z.exe` | O'rnatgach: *Window → Extensions → OvozMatn* |
 
