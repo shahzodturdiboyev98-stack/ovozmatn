@@ -1,14 +1,29 @@
 name: macOS build
-# Alohida: Mac mashinalari navbati uzun bo'lsa, qolgan relizni kuttirib qo'ymasin.
+# Mac serverlari kam bo'lgani uchun bir nechta turda birga ishga tushadi; qaysi biri tugasa, o'shaning DMG'si yetadi.
+# 1) build: yig'ib, o'sha Mac'da sinaydi va "mac-test" sinov relizga qo'yadi.
+# 2) publish: sinovdan o'tgan DMG'ni asosiy relizga ko'chiradi.
 on:
   workflow_dispatch:
+    inputs:
+      step:
+        type: choice
+        options: [build, publish]
+        default: build
 permissions:
   contents: write
 env:
-  CARGO_TERM_COLOR: always
+  CARGO_TERM_COLOR: never
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+  GH_TOKEN: ${{ github.token }}
 jobs:
   macos:
-    runs-on: macos-15-intel
+    if: inputs.step != 'publish'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - run: rustup update stable && rustup default stable && rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -17,23 +32,49 @@ jobs:
           cargo build --release --target aarch64-apple-darwin
           cargo build --release --target x86_64-apple-darwin
           lipo -create -output ovozmatn target/aarch64-apple-darwin/release/ovozmatn target/x86_64-apple-darwin/release/ovozmatn
+      - uses: actions/cache@v4
+        id: ff
+        with:
+          path: ff
+          key: ffmpeg-mac-${{ hashFiles('packaging/macos/ffmpeg.sh') }}
+      - name: ffmpeg
+        if: steps.ff.outputs.cache-hit != 'true'
+        run: mkdir -p ff && bash packaging/macos/ffmpeg.sh "$PWD/ff/ffmpeg"
       - name: App bundle and DMG
         run: |
           V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
           APP=OvozMatn.app
-          mkdir -p $APP/Contents/MacOS $APP/Contents/Resources/bin
-          cp ovozmatn $APP/Contents/MacOS/ovozmatn
+          mkdir -p $APP/Contents/MacOS $APP/Contents/Resources
+          cp ovozmatn ff/ffmpeg $APP/Contents/MacOS/
           sed "s/__VERSION__/$V/g" packaging/macos/Info.plist > $APP/Contents/Info.plist
-          cp assets/icon.icns $APP/Contents/Resources/icon.icns
-          # yt-dlp (macOS uchun bitta fayl)
-          curl -sL -o $APP/Contents/MacOS/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
-          chmod +x $APP/Contents/MacOS/yt-dlp
-          codesign --force --deep --sign - $APP
+          cp assets/icon.icns LICENSE ff/ffmpeg-LICENSE.txt $APP/Contents/Resources/
+          codesign --force --sign - $APP/Contents/MacOS/ffmpeg
+          codesign --force --sign - $APP
           mkdir dmg && cp -R $APP dmg/ && ln -s /Applications dmg/Applications
           hdiutil create -volname OvozMatn -srcfolder dmg -ov -format UDZO OvozMatn-${V}-macos-universal.dmg
-      - name: Add the DMG to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Test on this Mac
         run: |
-          V=v$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
-          gh release upload "$V" OvozMatn-*-macos-universal.dmg --clobber
+          bash packaging/macos/test.sh OvozMatn-*-macos-universal.dmg "$PWD/result" 2>&1 | tee test.log
+          exit ${PIPESTATUS[0]}
+      - name: Put into the test release
+        if: always()
+        run: |
+          O=${{ matrix.os }}; mkdir -p up
+          for f in result/*.png; do [ -f "$f" ] && cp "$f" "up/$O-$(basename "$f")"; done
+          [ -f test.log ] && cp test.log "up/$O-test.log"
+          if [ "${{ job.status }}" = success ]; then for f in OvozMatn-*.dmg; do cp "$f" "up/$O-$f"; done; fi
+          gh release view mac-test >/dev/null 2>&1 || gh release create mac-test --prerelease --latest=false --title "macOS (sinov)" --notes "Sinov fayllari" || true
+          gh release upload mac-test up/* --clobber
+  publish:
+    if: inputs.step == 'publish'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move the tested DMG to the release
+        run: |
+          V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          mkdir d && gh release download mac-test -p '*.dmg' -D d
+          F=$(ls d/*.dmg | head -1); T=OvozMatn-$V-macos-universal.dmg
+          mv "$F" "$T"
+          gh release upload "v$V" "$T" --clobber
+          gh release delete mac-test --yes --cleanup-tag
