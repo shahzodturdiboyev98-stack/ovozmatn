@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: aarch64-apple-darwin, os: macos-15-intel }
+          - { target: aarch64-apple-darwin, os: macos-26-intel }
           - { target: x86_64-apple-darwin, os: macos-26-intel }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -28,7 +28,7 @@ jobs:
           path: adobe/engine/target/${{ matrix.target }}/release/ovozmatn-engine
   pkg:
     needs: engine
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
