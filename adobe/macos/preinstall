@@ -1,0 +1,5 @@
+#!/bin/bash
+# Eski nusxada ortiqcha fayl qolsa, panel imzosi buziladi
+pkill -x ovozmatn-engine
+rm -rf "/Library/Application Support/Adobe/CEP/extensions/uz.ovozmatn.premiere"
+exit 0
