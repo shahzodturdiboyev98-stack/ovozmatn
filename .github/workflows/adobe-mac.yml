@@ -1,0 +1,65 @@
+name: Adobe plugin for macOS
+# After Effects va Premiere Pro panelining Mac o'rnatgichi (.pkg). Natija "mac-test" sinov relizga tushadi.
+on: workflow_dispatch
+permissions:
+  contents: write
+env:
+  CARGO_TERM_COLOR: never
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, os: macos-15-intel }
+          - { target: x86_64-apple-darwin, os: macos-26-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable && rustup target add ${{ matrix.target }}
+      - run: cargo build --release --target ${{ matrix.target }}
+        working-directory: adobe/engine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-${{ matrix.target }}
+          path: adobe/engine/target/${{ matrix.target }}/release/ovozmatn-engine
+  pkg:
+    needs: engine
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: in
+      - run: |
+          V=$(sed -n 's/.*ExtensionBundleVersion="\([^"]*\)".*/\1/p' adobe/panel/CSXS/manifest.xml)
+          P=OvozMatn-Adobe-Plugin-$V-macos.pkg
+          bash adobe/macos/build.sh in/engine-aarch64-apple-darwin/ovozmatn-engine in/engine-x86_64-apple-darwin/ovozmatn-engine "$PWD/$P"
+          gh release view mac-test >/dev/null 2>&1 || gh release create mac-test --prerelease --latest=false --title "macOS (sinov)" --notes "Sinov fayllari"
+          gh release upload mac-test "$P" --clobber
+      - name: Test
+        run: |
+          bash adobe/macos/test.sh OvozMatn-Adobe-Plugin-*.pkg 2>&1 | tee plugin-test.log
+          exit ${PIPESTATUS[0]}
+      - if: always()
+        run: gh release upload mac-test plugin-test.log --clobber
+  apple-silicon:
+    needs: pkg
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release download mac-test -p '*macos.pkg'
+          bash adobe/macos/test.sh OvozMatn-Adobe-Plugin-*.pkg 2>&1 | tee plugin-test-${{ matrix.os }}.log
+          exit ${PIPESTATUS[0]}
+      - if: always()
+        run: gh release upload mac-test plugin-test-${{ matrix.os }}.log --clobber
