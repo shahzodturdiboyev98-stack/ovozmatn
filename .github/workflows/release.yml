@@ -4,6 +4,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      only_plugin:
+        description: "Faqat Adobe plagini"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -14,6 +19,7 @@ env:
 
 jobs:
   windows:
+    if: ${{ !inputs.only_plugin }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +63,7 @@ jobs:
             OvozMatn-*-windows-portable.zip
 
   linux:
+    if: ${{ !inputs.only_plugin }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -142,7 +149,7 @@ jobs:
 
   release:
     needs: [windows, linux, adobe]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.adobe.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -162,6 +169,6 @@ jobs:
           else
             gh release create "$V" "${F[@]}" --target "$GITHUB_SHA" --title "OvozMatn ${V#v}" --notes-file RELEASE.md
           fi
-          gh workflow run macos.yml --ref main
+          if [ "${{ inputs.only_plugin }}" != true ]; then gh workflow run macos.yml --ref main; fi
           # saytdagi havolalar yangi fayllar chiqqandan keyin yangilansin
           gh workflow run pages.yml --ref main
