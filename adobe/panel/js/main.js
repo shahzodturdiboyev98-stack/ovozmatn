@@ -10,9 +10,9 @@ const loaded = new Promise(ok => cs.evalScript(`$.evalFile(${JSON.stringify(EXT 
 const ENGINE = path.join(EXT, "bin", process.platform === "win32" ? "ovozmatn-engine.exe" : "ovozmatn-engine");
 const TMP = path.join(os.tmpdir(), "OvozMatnPremiere");
 
-const S = { lang: "uz", range: "all", script: "latin", opt: { ...Cues.PRESETS.normal }, nop: false, mode: "layers", seq: null, picked: {}, words: null, cues: [], offset: 0, seqId: null, seqName: "", project: "", child: null, busy: false };
+const S = { lang: "uz", range: "all", script: "latin", opt: { ...Cues.PRESETS.normal }, nop: false, mode: "layers", k: { mode: "off", dim: 35, color: "#ffd400", scale: 100, fade: 150 }, seq: null, picked: {}, words: null, cues: [], offset: 0, seqId: null, seqName: "", project: "", child: null, busy: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem("ovozmatn") || "{}")); } catch (e) {}
-const keep = () => { try { localStorage.setItem("ovozmatn", JSON.stringify({ lang: S.lang, script: S.script, opt: S.opt, nop: S.nop, mode: S.mode })); } catch (e) {} };
+const keep = () => { try { localStorage.setItem("ovozmatn", JSON.stringify({ lang: S.lang, script: S.script, opt: S.opt, nop: S.nop, mode: S.mode, k: S.k })); } catch (e) {} };
 
 // Foydalanuvchi stillari alohida faylda: panel qayta o'rnatilsa ham qoladi
 const STYLE_DIR = path.join(process.env.APPDATA || path.join(os.homedir(), "Library", "Application Support"), "OvozMatn"), STYLE_FILE = path.join(STYLE_DIR, "premiere-styles.json");
@@ -22,13 +22,21 @@ const clean = o => {
   return { lines: Math.min(3, Math.max(1, Math.round(o && o.lines) || 1)), unit, n: Math.min(b, Math.max(a, Math.round(o && o.n) || (unit === "words" ? 3 : 32))) };
 };
 S.opt = clean(S.opt);
+const KL = { dim: [0, 90], scale: [100, 150], fade: [0, 600] }, COLORS = ["#ffd400", "#ff6a00", "#3ddc84", "#35c9ff", "#ff4f9a"];
+const cleanK = k => {
+  const o = { mode: ["fill", "word", "both"].includes(k && k.mode) ? k.mode : "off", color: /^#[0-9a-f]{6}$/i.test(k && k.color) ? k.color.toLowerCase() : COLORS[0] }, d = { dim: 35, scale: 100, fade: 150 };
+  for (const i in KL) { const v = Math.round(k && k[i]); o[i] = Number.isFinite(v) ? Math.min(KL[i][1], Math.max(KL[i][0], v)) : d[i]; }
+  return o;
+};
+S.k = cleanK(S.k);
+const sameK = (a, b) => ["mode", "dim", "color", "scale", "fade"].every(i => a[i] === b[i]);
 let styles = [];
-try { styles = JSON.parse(fs.readFileSync(STYLE_FILE, "utf8")).filter(x => x && x.name).map(x => ({ name: String(x.name), nop: !!x.nop, ...clean(x) })); } catch (e) {}
+try { styles = JSON.parse(fs.readFileSync(STYLE_FILE, "utf8")).filter(x => x && x.name).map(x => ({ name: String(x.name), nop: !!x.nop, k: x.k ? cleanK(x.k) : null, ...clean(x) })); } catch (e) {}
 const saveStyles = () => { fs.mkdirSync(STYLE_DIR, { recursive: true }); fs.writeFileSync(STYLE_FILE, JSON.stringify(styles, null, 1), "utf8"); };
 const same = (a, b) => a.lines === b.lines && a.unit === b.unit && a.n === b.n;
 // tanlangan stil: avval oxirgi tanlangani, keyin mos keladigani
 function current() {
-  const ok = k => k && (k[0] === "u" ? (x => x && same(x, S.opt) && x.nop === S.nop)(styles.find(x => "u:" + x.name === k)) : Cues.PRESETS[k] && same(Cues.PRESETS[k], S.opt));
+  const ok = k => k && (k[0] === "u" ? (x => x && same(x, S.opt) && x.nop === S.nop && (!x.k || sameK(x.k, S.k)))(styles.find(x => "u:" + x.name === k)) : Cues.PRESETS[k] && same(Cues.PRESETS[k], S.opt));
   if (ok(S.pick)) return S.pick;
   const u = styles.find(x => ok("u:" + x.name));
   return u ? "u:" + u.name : Object.keys(Cues.PRESETS).find(ok) || "";
@@ -64,6 +72,14 @@ function paint() {
   styles.forEach(x => opt("u:" + x.name, x.name));
   Object.keys(Cues.PRESETS).forEach(k => opt(k, T(k)));
   sel.value = cur; $("del").disabled = cur[0] !== "u";
+  $("kmode").querySelectorAll("button").forEach(b => { const on = b.dataset.v === S.k.mode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.title = b.textContent; });
+  $("kset").hidden = S.k.mode === "off"; $("kcolor").hidden = S.k.mode === "fill";
+  document.querySelectorAll("[data-k]").forEach(r => {
+    const i = r.dataset.k, [a, b] = r.querySelectorAll("button");
+    r.hidden = i === "dim" ? S.k.mode === "word" : i === "scale" ? S.k.mode === "fill" : false;
+    r.querySelector("input").value = S.k[i]; a.disabled = S.k[i] <= KL[i][0]; b.disabled = S.k[i] >= KL[i][1];
+  });
+  $("sw").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c === S.k.color)); $("pick").value = S.k.color;
   $("lang").value = S.lang; $("nop").checked = S.nop;
   $("seqName").textContent = S.seq ? S.seq.name : T("no_sequence");
   $("seqDur").textContent = S.seq ? clock(S.range === "io" ? S.seq.out - S.seq.in : S.seq.end) : "";
@@ -164,10 +180,25 @@ function writeSrt() {
   fs.writeFileSync(p, "\ufeff" + Cues.srt(S.cues, S.offset), "utf8");
   return p;
 }
+const karaoke = () => S.k.mode === "off" ? null : { mode: S.k.mode, dim: S.k.dim, scale: S.k.scale, fade: S.k.fade / 1000, color: [1, 3, 5].map(i => parseInt(S.k.color.substr(i, 2), 16) / 255) };
+// Premiere: bloklar bo'lib-bo'lib qo'yiladi, shunda panel holatni ko'rsatib turadi
+async function placeMogrt() {
+  const cues = S.cues.filter(c => c.text.trim()), k = karaoke(), { track, w, h } = await host("karaokeStart", S.seqId);
+  const long = Math.max(...cues.map(c => Math.max(...c.text.trim().split("\n").map(l => l.length))));
+  k.fade = S.k.fade; k.size = Math.round(Math.min(Math.min(w, h) * 0.065, Math.min(w, 2160) * 0.88 / (long * 0.58))); k.y = Math.round(h * (h > w ? 0.22 : 0.35));
+  // kattalashgan so'z qo'shnisiga tegmasin: shablonda oraliqni faqat qo'shimcha bo'shliq bilan kengaytirsa bo'ladi
+  const gap = " ".repeat(k.mode === "fill" ? 1 : 1 + Math.ceil((k.scale - 100) / 12));
+  const list = cues.map(c => { const s = c.s + S.offset; return [s, c.e + S.offset, c.text.trim().replace(/ +/g, gap).replace(/\n/g, "\r"), Cues.starts(S.words, c).map(t => Math.round((t - c.s) * 1000) / 1000).join(",")]; });
+  for (let i = 0; i < list.length; i += 5) {
+    say("", T("k_placing", { n: i, m: list.length }));
+    await host("karaokeAdd", EXT + "/mogrt/karaoke.mogrt", S.seqId, track, list.slice(i, i + 5), k);
+  }
+}
 async function place() {
   $("place").disabled = true;
   try {
-    if (AE) await host("place", S.cues.filter(c => c.text.trim()).map(c => [c.s + S.offset, c.e + S.offset, c.text.trim().replace(/\n/g, "\r")]), S.seqId, S.mode);
+    if (AE) await host("place", S.cues.filter(c => c.text.trim()).map(c => [c.s + S.offset, c.e + S.offset, c.text.trim().replace(/\n/g, "\r"), Cues.starts(S.words, c).map(t => t + S.offset)]), S.seqId, S.mode, karaoke());
+    else if (S.k.mode !== "off") await placeMogrt();
     else await host("place", writeSrt(), S.seqId);
      say("ok", T("placed", { n: S.cues.filter(c => c.text.trim()).length })); }
   catch (e) { fail(e); }
@@ -198,13 +229,14 @@ $("n").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
 $("preset").onchange = e => {
   const k = e.target.value; if (!k) return;
   S.pick = k; const x = k[0] === "u" ? styles.find(y => "u:" + y.name === k) : Cues.PRESETS[k];
+  if (x.k) S.k = { ...x.k };
   setOpt(x, x.nop);
 };
 $("add").onclick = () => { const f = $("namer"); f.hidden = !f.hidden; if (!f.hidden) { const c = current(); $("name").value = c[0] === "u" ? c.slice(2) : S.pick && S.pick[0] === "u" ? S.pick.slice(2) : ""; $("name").focus(); $("name").select(); } };
 $("name").onkeydown = e => { if (e.key === "Escape") $("namer").hidden = true; };
 $("namer").onsubmit = e => {
   e.preventDefault(); const name = $("name").value.trim(); if (!name) return $("name").focus();
-  const x = { name, nop: S.nop, ...S.opt }, i = styles.findIndex(y => y.name === name);
+  const x = { name, nop: S.nop, k: { ...S.k }, ...S.opt }, i = styles.findIndex(y => y.name === name);
   if (i < 0) styles.push(x); else styles[i] = x;
   try { saveStyles(); S.pick = "u:" + name; $("namer").hidden = true; say("ok", T("styleSaved", { p: name })); } catch (er) { fail(er); }
   paint();
@@ -218,6 +250,17 @@ for (const id of ["range", "script", "mode"]) $(id).onclick = e => {
   S[id] = v; keep();
   paint();
 };
+// --- karaoke sozlamalari
+const setK = o => { S.k = cleanK({ ...S.k, ...o }); keep(); paint(); };
+$("kmode").onclick = e => { const v = e.target.dataset.v; if (v) setK({ mode: v }); };
+COLORS.forEach(c => { const b = document.createElement("button"); b.dataset.c = c; b.style.background = c; b.setAttribute("aria-label", c); b.onclick = () => setK({ color: c }); $("sw").appendChild(b); });
+{ const p = document.createElement("input"); p.type = "color"; p.id = "pick"; p.onchange = () => setK({ color: p.value }); $("sw").appendChild(p); }
+document.querySelectorAll("[data-k]").forEach(r => {
+  const i = r.dataset.k, t = r.querySelector("input");
+  r.querySelectorAll("button").forEach(b => { b.onclick = () => setK({ [i]: S.k[i] + +b.dataset.d }); });
+  t.onchange = () => { const v = parseInt(t.value, 10); if (Number.isFinite(v)) setK({ [i]: v }); else paint(); };
+  t.onkeydown = e => { if (e.key === "Enter") t.blur(); };
+});
 let w = 0; addEventListener("resize", () => { if (innerWidth !== w) { w = innerWidth; document.querySelectorAll(".cue textarea").forEach(fit); } });
 addEventListener("focus", refresh); document.addEventListener("mouseenter", refresh);
 addEventListener("beforeunload", () => { if (S.child) S.child.kill(); });

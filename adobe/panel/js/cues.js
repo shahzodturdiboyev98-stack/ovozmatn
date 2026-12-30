@@ -111,6 +111,17 @@
   }
   const s0 = o => o[0].s;
 
+  // Karaoke uchun: blokdagi har bir KO'RINADIGAN so'zning boshlanish vaqti (bo'shliq bilan ajralgan bo'laklar soniga teng).
+  function starts(words, cue) {
+    const toks = cue.text.trim().split(/\s+/).filter(Boolean), ws = words.slice(cue.from, cue.to), g = [];
+    ws.forEach(w => { if (!g.length || !(w.j || closing.test(w.t))) g.push(w.s); });
+    if (g.length === toks.length) return g;
+    // matn qo'lda o'zgartirilgan: vaqtni harf soniga qarab taqsimlaymiz
+    const s = ws.length ? ws[0].s : cue.s, e = ws.length ? ws[ws.length - 1].e : cue.e, tot = toks.reduce((a, t) => a + t.length, 0) || 1;
+    let n = 0;
+    return toks.map(t => { const r = s + (e - s) * n / tot; n += t.length; return r; });
+  }
+
   const p2 = (n, k) => String(n).padStart(k || 2, "0");
   function stamp(t) {
     const ms = Math.max(0, Math.round(t * 1000));
@@ -119,6 +130,6 @@
   const srt = (cues, off) => cues.filter(c => c.text.trim()).map((c, i) =>
     (i + 1) + "\r\n" + stamp(c.s + off) + " --> " + stamp(c.e + off) + "\r\n" + c.text.trim().replace(/\n/g, "\r\n") + "\r\n").join("\r\n") + "\r\n";
 
-  root.Cues = { build, edit, srt, PRESETS };
+  root.Cues = { build, edit, starts, srt, PRESETS };
   if (typeof module !== "undefined" && typeof window === "undefined") module.exports = root.Cues;
 })(typeof window !== "undefined" ? window : globalThis);
