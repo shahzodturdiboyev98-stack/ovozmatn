@@ -183,14 +183,14 @@ nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
     <h2 data-i="p_h2">Premiere Pro va After Effects ichida</h2>
     <p class="lede" data-i="p_sub">Montajdan chiqmasdan subtitr: gapni shu yerning o'zida matnga aylantiring, tuzating va joyiga qo'ying.</p>
     <div class="plug">
-      <article><div class="txt"><h3>Premiere Pro</h3><p data-i="p_pr">Kerakli treklarni tanlaysiz, subtitr alohida trek bo'lib timeline'ga tushadi. Qatorlar soni va har qatordagi so'z yoki harf limiti o'zingizda.</p></div>
+      <article><div class="txt"><h3>Premiere Pro</h3><p data-i="p_pr">Kerakli treklarni tanlaysiz, subtitr alohida trek bo'lib timeline'ga tushadi. Qatorlar soni va har qatordagi so'z yoki harf limiti o'zingizda. Karaoke: so'zlar aytilgan paytda yonadi.</p></div>
         <div class="shot"><img src="assets/plugin_premiere.webp" width="720" height="1200" loading="lazy" alt="OvozMatn paneli Premiere Pro'da"></div></article>
-      <article><div class="txt"><h3>After Effects</h3><p data-i="p_ae">Subtitr matn layerlari bo'lib qo'yiladi. Tayyor matn layeringizni belgilab tursangiz, shrift, rang va animatsiyasi hammasiga o'tadi.</p></div>
+      <article><div class="txt"><h3>After Effects</h3><p data-i="p_ae">Subtitr matn layerlari bo'lib qo'yiladi. Tayyor matn layeringizni belgilab tursangiz, shrift, rang va animatsiyasi hammasiga o'tadi. Karaoke: gapirilayotgan so'z rang va o'lcham bilan ajraladi.</p></div>
         <div class="shot"><img src="assets/plugin_aftereffects.webp" width="720" height="1200" loading="lazy" alt="OvozMatn paneli After Effects'da"></div></article>
     </div>
     <div class="plugdl">
       <a class="btn dark" data-asset="Adobe-Plugin" href="#"><span data-i="p_dl">Plaginni yuklab olish (.exe)</span></a>
-      <p data-i="p_note">Windows uchun, bitta o'rnatgich ikkala dasturga ham qo'yadi. O'rnatgach: Window → Extensions → OvozMatn. 2026 versiyalarida sinalgan.</p>
+      <p data-i="p_note">Windows uchun, bitta o'rnatgich ikkala dasturga ham qo'yadi. O'rnatgach: Window → Extensions → OvozMatn. 2026 versiyalarida sinalgan, Premiere'dagi karaoke uchun 2026 yoki yangisi kerak.</p>
     </div>
   </div>
 </section>
@@ -279,7 +279,7 @@ document.querySelectorAll(".gh").forEach(a => a.href = GH);
 document.querySelectorAll(".gh-issues").forEach(a => a.href = GH + "/issues");
 // GitHub API cheklovga uchrasa ham ishlaydigan to'g'ridan-to'g'ri havolalar
 const VER = "1.1.0";
-const FILES = {"OvozMatn-Setup":`OvozMatn-Setup-${VER}.exe`,"windows-portable":`OvozMatn-${VER}-windows-portable.zip`,".deb":`ovozmatn_${VER}_amd64.deb`,"linux-x86_64.tar.gz":`ovozmatn-${VER}-linux-x86_64.tar.gz`,"Adobe-Plugin":"OvozMatn-Adobe-Plugin-1.2.0.exe"};
+const FILES = {"OvozMatn-Setup":`OvozMatn-Setup-${VER}.exe`,"windows-portable":`OvozMatn-${VER}-windows-portable.zip`,".deb":`ovozmatn_${VER}_amd64.deb`,"linux-x86_64.tar.gz":`ovozmatn-${VER}-linux-x86_64.tar.gz`,"Adobe-Plugin":"OvozMatn-Adobe-Plugin-1.3.0.exe"};
 document.querySelectorAll("[data-asset]").forEach(a => {
   const f = FILES[a.dataset.asset];
   a.href = GH + (f ? "/releases/download/v" + VER + "/" + f : "/releases/latest");
@@ -306,7 +306,8 @@ fetch("https://api.github.com/repos/" + REPO + "/releases/latest").then(r => r.o
   if (!rel) return;
   document.getElementById("ver").textContent = "· " + rel.tag_name;
   document.querySelectorAll("[data-asset]").forEach(a => {
-    const f = rel.assets.find(x => x.name.includes(a.dataset.asset));
+    // bir nechta versiya bo'lsa, eng yangisi
+    const f = rel.assets.filter(x => x.name.includes(a.dataset.asset)).sort((x, y) => x.name.localeCompare(y.name, "en", { numeric: true })).pop();
     if (f) a.href = f.browser_download_url;
     if (f && a.id === "macDl") { a.hidden = false; document.getElementById("macNote").hidden = false; document.getElementById("macSoon").hidden = true; }
   });
@@ -331,9 +332,9 @@ drawTabs();
 const T = {
   ru: {
     nav_plugins:"Плагины", p_h2:"Внутри Premiere Pro и After Effects", p_sub:"Субтитры, не выходя из монтажа: распознайте речь прямо здесь, поправьте текст и поставьте на место.",
-    p_pr:"Выбираете нужные дорожки, и субтитры ложатся на таймлайн отдельной дорожкой. Число строк и лимит слов или букв в строке задаёте вы.",
-    p_ae:"Субтитры добавляются текстовыми слоями. Выделите свой готовый текстовый слой, и его шрифт, цвет и анимация перейдут на все.",
-    p_dl:"Скачать плагин (.exe)", p_note:"Для Windows, один установщик ставит плагин в обе программы. Затем: Window → Extensions → OvozMatn. Проверено в версиях 2026.", d_soon:"Скоро",
+    p_pr:"Выбираете нужные дорожки, и субтитры ложатся на таймлайн отдельной дорожкой. Число строк и лимит слов или букв в строке задаёте вы. Караоке: слова загораются, когда их произносят.",
+    p_ae:"Субтитры добавляются текстовыми слоями. Выделите свой готовый текстовый слой, и его шрифт, цвет и анимация перейдут на все. Караоке: произносимое слово выделяется цветом и размером.",
+    p_dl:"Скачать плагин (.exe)", p_note:"Для Windows, один установщик ставит плагин в обе программы. Затем: Window → Extensions → OvozMatn. Проверено в версиях 2026, для караоке в Premiere нужна версия 2026 или новее.", d_soon:"Скоро",
     nav_video:"Видео", nav_features:"Возможности", nav_screens:"Интерфейс", nav_download:"Скачать",
     hero_tag:"Офлайн · Бесплатно · Открытый код", hero_h1a:"Говорите. Текст", hero_h1b:"готов.",
     hero_lead:"OvozMatn переводит узбекскую речь в текст прямо на вашем компьютере: диктовка, аудио и видео, ссылки Instagram, YouTube и TikTok. С готовыми SRT для Premiere.",
@@ -363,9 +364,9 @@ const T = {
   },
   en: {
     nav_plugins:"Plugins", p_h2:"Inside Premiere Pro and After Effects", p_sub:"Captions without leaving your edit: transcribe right there, fix the text and drop it in place.",
-    p_pr:"Pick the tracks you need and the captions land on the timeline as their own track. You set the number of lines and the word or letter limit per line.",
-    p_ae:"Captions are added as text layers. Keep your finished text layer selected and its font, colour and animation carry over to all of them.",
-    p_dl:"Download the plugin (.exe)", p_note:"For Windows; one installer adds it to both apps. Then: Window → Extensions → OvozMatn. Tested in the 2026 versions.", d_soon:"Coming soon",
+    p_pr:"Pick the tracks you need and the captions land on the timeline as their own track. You set the number of lines and the word or letter limit per line. Karaoke: words light up as they are spoken.",
+    p_ae:"Captions are added as text layers. Keep your finished text layer selected and its font, colour and animation carry over to all of them. Karaoke: the spoken word stands out in colour and size.",
+    p_dl:"Download the plugin (.exe)", p_note:"For Windows; one installer adds it to both apps. Then: Window → Extensions → OvozMatn. Tested in the 2026 versions; karaoke in Premiere needs 2026 or newer.", d_soon:"Coming soon",
     nav_video:"Video", nav_features:"Features", nav_screens:"Screens", nav_download:"Download",
     hero_tag:"Offline · Free · Open source", hero_h1a:"Speak. Text is", hero_h1b:"ready.",
     hero_lead:"OvozMatn turns Uzbek speech into text right on your computer: dictation, audio and video files, Instagram, YouTube and TikTok links. With SRT ready for Premiere.",
