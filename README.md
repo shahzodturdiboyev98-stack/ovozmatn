@@ -20,7 +20,7 @@
 - **Havolalar**: Instagram, YouTube, TikTok, X, LinkedIn, Facebook va yt-dlp qo'llaydigan boshqa saytlar.
 - **Eksport**: TXT, SRT (Premiere Pro), VTT, DOCX, PDF, JSON, HTML, Markdown.
 - Spikerlarni ajratish (internetsiz, CAM++), tarix, tahrirlash, navbat, shaxsiy lug'at, ixtiyoriy ElevenLabs Scribe.
-- **Premiere Pro va After Effects plagini**: timeline yoki kompozitsiyadagi gapni subtitrga aylantiradi ([batafsil](adobe/README.md)).
+- **Premiere Pro va After Effects plagini**: timeline yoki kompozitsiyadagi gapni subtitrga aylantiradi, karaoke effekti bilan ([batafsil](adobe/README.md)).
 - Interfeys: o'zbekcha / ruscha / inglizcha, yorug' va qorong'i mavzu.
 
 ## Yuklab olish
