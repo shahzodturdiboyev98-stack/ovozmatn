@@ -100,10 +100,57 @@ var OVOZMATN = (function () {
     return "true";
   }
 
+  // --- Karaoke: subtitr trekida so'z animatsiyasi yo'q, shuning uchun har blok alohida grafika (MOGRT) bo'ladi ---
+  function mogrtTrack() {
+    var s = seq(), n = s.videoTracks.numTracks;
+    app.enableQE();
+    qe.project.getActiveSequence().addTracks(1, n, 0);
+    s = seq();
+    if (s.videoTracks.numTracks > n) return s.videoTracks.numTracks - 1;
+    if (s.videoTracks[n - 1].clips.numItems === 0) return n - 1;
+    throw new Error("k_track");
+  }
+  function karaokeStart(seqId) {
+    var s = seq();
+    if (seqId && s.sequenceID !== seqId) throw new Error("other_sequence");
+    return '{"track":' + mogrtTrack() + ',"w":' + s.frameSizeHorizontal + ',"h":' + s.frameSizeVertical + "}";
+  }
+  function setText(p, text) {
+    var v = String(p.getValue());
+    v = v.replace(/"textEditValue"\s*:\s*"(?:[^"\\]|\\.)*"/, function () { return '"textEditValue":' + q(text); });
+    v = v.replace(/"fontTextRunLength"\s*:\s*\[[^\]]*\]/, '"fontTextRunLength":[' + text.length + "]");
+    p.setValue(v, 1);
+  }
+  // cues: [[boshi, oxiri, matn, "0,0.4,…"]]; k: {mode, dim, color:[0–1], scale, fade (ms), size, y}
+  function karaokeAdd(path, seqId, vi, cues, k) {
+    var s = seq();
+    if (s.sequenceID !== seqId) throw new Error("other_sequence");
+    var fr = Number(s.timebase);
+    function snap(sec) { return Math.round(sec * TICKS / fr) * fr; }   // boshi va oxiri kadr chegarasida
+    for (var i = 0; i < cues.length; i++) {
+      var c = cues[i], a = snap(c[0]), b = Math.max(a + fr, snap(c[1])), clip = s.importMGT(path, String(a), vi, 0);
+      if (!clip) throw new Error("k_template");
+      var e = new Time(); e.ticks = String(b); clip.end = e;
+      var m = clip.getMGTComponent();
+      if (!m) throw new Error("k_template");
+      var g = function (n) { var p = m.properties.getParamForDisplayName(n); if (!p) throw new Error("k_template"); return p; };
+      setText(g("Matn"), c[2]);
+      setText(g("Vaqtlar"), c[3]);
+      g("Rejim").setValue(k.mode === "fill" ? 1 : k.mode === "word" ? 2 : 3, 1);
+      g("Xiralik").setValue(k.dim, 1);
+      g("So'z kattalashishi").setValue(k.scale - 100, 1);
+      g("O'tish").setValue(k.fade / 10, 1);
+      g("O'lcham").setValue(k.size / 4, 1);
+      g("Joylashuv Y").setValue(Math.max(0, Math.min(100, 50 + k.y / 21.6)), 1);
+      g("So'z rangi").setColorValue(255, Math.round(k.color[0] * 255), Math.round(k.color[1] * 255), Math.round(k.color[2] * 255), 1);
+    }
+    return String(cues.length);
+  }
+
   function seek(sec) {
     seq().setPlayerPosition(String(Math.round(sec * TICKS)));
     return "true";
   }
 
-  return { info: wrap(info), exportAudio: wrap(exportAudio), place: wrap(place), seek: wrap(seek) };
+  return { info: wrap(info), exportAudio: wrap(exportAudio), place: wrap(place), karaokeStart: wrap(karaokeStart), karaokeAdd: wrap(karaokeAdd), seek: wrap(seek) };
 })();

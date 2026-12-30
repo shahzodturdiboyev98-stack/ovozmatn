@@ -98,12 +98,26 @@ var OVOZMATN_AE = (function () {
     for (var i = 0; i < s.length; i++) if (s[i] instanceof TextLayer) return s[i];
     return null;
   }
-  function setText(layer, text) {
+  function setText(layer, text, k) {
     var p = layer.property("ADBE Text Properties").property("ADBE Text Document");
     while (p.numKeys) p.removeKey(1);
     var d = p.value;
     d.text = text;
+    spaced(d, k);
     p.setValue(d);
+  }
+  // Faol so'z kattalashganda qo'shnisiga tegmasligi uchun so'z oralig'i kengayadi (AE 24.3+, eskisida o'zgarishsiz qoladi)
+  function spaced(d, k) {
+    if (!k || k.mode === "fill" || k.scale <= 100) return;
+    try {
+      var t = d.text, base = d.tracking, i, a, b;
+      for (i = 0; i < t.length; i++) {
+        if (t.charAt(i) !== " ") continue;
+        a = i; while (a > 0 && !/\s/.test(t.charAt(a - 1))) a--;
+        b = i + 1; while (b < t.length && !/\s/.test(t.charAt(b))) b++;
+        d.characterRange(i, i + 1).tracking = Math.round(base + Math.min(300, 560 * Math.max(i - a, b - i - 1) * (k.scale - 100) / 200));
+      }
+    } catch (e) {}
   }
   // Uslub tanlanmagan bo'lsa: o'rtada, pastroqda, qora konturli oq matn
   // Eng uzun qator ham kadr eniga sig'adigan qilib o'lchami tanlanadi.
@@ -122,9 +136,65 @@ var OVOZMATN_AE = (function () {
     return l;
   }
 
-  // cues: [[boshlanish, tugash, matn]]; mode: "layers" — har blok alohida, "single" — bitta layer, matni kalit kadrlarda
-  function place(cues, id, mode) {
-    var c = byId(id), src = chosen(c), i, l, cue, made = 0;
+  // --- Karaoke ---------------------------------------------------------------
+  // Matn animatori + ifodali selektor: vaqtlar ifodaning ichida, layer boshiga nisbatan. Layer surilsa ham mos qoladi.
+  var KF = "OvozMatn: yonib borish", KW = "OvozMatn: faol so'z";
+  function animators(l) { return l.property("ADBE Text Properties").property("ADBE Text Animators"); }
+  function kfind(l, name) {
+    var a = animators(l);
+    for (var i = 1; i <= a.numProperties; i++) if (a.property(i).name === name) return a.property(i);
+    return null;
+  }
+  function kadd(l, name, props) {
+    var a = animators(l).addProperty("ADBE Text Animator");
+    a.name = name;
+    kfind(l, name).property("ADBE Text Selectors").addProperty("ADBE Text Expressible Selector");
+    kfind(l, name).property("ADBE Text Selectors").property(1).property("ADBE Text Range Type2").setValue(3); // so'zlar bo'yicha
+    for (var i = 0; i < props.length; i++) {
+      kfind(l, name).property("ADBE Text Animator Properties").addProperty(props[i][0]);
+      kfind(l, name).property("ADBE Text Animator Properties").property(props[i][0]).setValue(props[i][1]);
+    }
+  }
+  // k: {mode: "fill"|"word"|"both", dim: 0–100, color: [r,g,b], scale: 100–140, fade: soniya}
+  function kprepare(l, k) {
+    var old = [KF, KW], i, p;
+    for (i = 0; i < 2; i++) { p = kfind(l, old[i]); if (p) p.remove(); }   // namuna avvalgi natijadan olingan bo'lishi mumkin
+    if (!k) return;
+    if (k.mode !== "word") kadd(l, KF, [["ADBE Text Opacity", k.dim]]);
+    if (k.mode !== "fill") {
+      p = [["ADBE Text Fill Color", [k.color[0], k.color[1], k.color[2], 1]]];
+      if (k.scale !== 100) {
+        p.push(["ADBE Text Scale 3D", [k.scale, k.scale, 100]]);
+        var m = l.property("ADBE Text Properties").property("ADBE Text More Options");
+        m.property("ADBE Text Anchor Point Option").setValue(2);            // harf emas, butun so'z kattalashsin
+        m.property("ADBE Text Anchor Point Align").setValue([0, -35]);
+      }
+      kadd(l, KW, p);
+    }
+  }
+  function r3(x) { return String(Math.round(x * 1000) / 1000); }
+  // list: [[blok boshi, [so'z boshlari]]] — layer vaqtida
+  function ktimes(l, k, list) {
+    var i, j, w, c = [], many = list.length > 1;
+    for (i = 0; i < list.length; i++) {
+      w = [];
+      for (j = 0; j < list[i][1].length; j++) w.push(r3(list[i][1][j] - l.startTime));
+      c.push(many ? "[" + r3(list[i][0] - l.startTime) + ",[" + w.join(",") + "]]" : "[" + w.join(",") + "]");
+    }
+    var head = "var t = time - thisLayer.startTime + 0.001, f = " + Math.max(0.001, k.fade) + ";\n" +
+      (many ? "var C = [" + c.join(",") + "], n = 0;\nwhile (n + 1 < C.length && C[n + 1][0] <= t) n++;\nvar S = C[n][1];\n" : "var S = " + c[0] + ";\n") +
+      "var i = Math.min(textIndex, S.length) - 1, a = S[i];\n";
+    var ex = [[KF, head + "var v = linear(t, a, a + f, 100, 0);\n[v, v, v]"],
+      [KW, head + "var b = i + 1 < S.length ? S[i + 1] : 1e6;\nvar v = Math.min(linear(t, a, a + f, 0, 100), linear(t, b, b + f, 100, 0));\n[v, v, v]"]];
+    for (i = 0; i < 2; i++) {
+      var p = kfind(l, ex[i][0]);
+      if (p) p.property("ADBE Text Selectors").property(1).property("ADBE Text Expressible Amount").expression = ex[i][1];
+    }
+  }
+
+  // cues: [[boshlanish, tugash, matn, [so'z boshlari]]]; k — karaoke yoki null; mode: "layers" — har blok alohida, "single" — bitta layer, matni kalit kadrlarda
+  function place(cues, id, mode, k) {
+    var c = byId(id), src = chosen(c), i, l, cue, made = 0, list = [];
     app.beginUndoGroup("OvozMatn");
     try {
       if (mode === "single") {
@@ -138,22 +208,26 @@ var OVOZMATN_AE = (function () {
         if (cues.length && cues[0][0] > 0) { base.text = ""; p.setValueAtTime(0, base); }
         for (i = 0; i < cues.length; i++) {
           cue = cues[i];
-          base.text = cue[2]; p.setValueAtTime(cue[0], base); made++;
+          base.text = cue[2]; spaced(base, k); p.setValueAtTime(cue[0], base); made++;
           if (i + 1 >= cues.length || cues[i + 1][0] - cue[1] > c.frameDuration) { base.text = ""; p.setValueAtTime(cue[1], base); }
         }
         for (i = 1; i <= p.numKeys; i++) p.setInterpolationTypeAtKey(i, KeyframeInterpolationType.HOLD, KeyframeInterpolationType.HOLD);
+        kprepare(l, k);
+        if (k && cues.length) { for (i = 0; i < cues.length; i++) list.push([cues[i][0], cues[i][3]]); ktimes(l, k, list); }
       } else {
         // layerlar asosiy kompozitsiyani to'ldirib yubormasin: alohida ichki kompozitsiyaga yig'amiz
         var pre = app.project.items.addComp("Subtitr - " + c.name.substring(0, 60), c.width, c.height, c.pixelAspect, c.duration, c.frameRate), tpl;
         pre.parentFolder = c.parentFolder;
         if (src) { src.copyToComp(pre); tpl = pre.layer(1); } else tpl = fresh(pre, cues);
         tpl.locked = false; tpl.enabled = true;
+        kprepare(tpl, k);
         for (i = 0; i < cues.length; i++) {
           cue = cues[i];
           l = i + 1 < cues.length ? tpl.duplicate() : tpl;
-          setText(l, cue[2]);
+          setText(l, cue[2], k);
           l.startTime += cue[0] - l.inPoint;           // namunadagi animatsiya layer bilan birga suriladi
           l.inPoint = cue[0]; l.outPoint = cue[1];
+          if (k) ktimes(l, k, [[cue[0], cue[3]]]);
           l.name = cue[2].replace(/\r/g, " ").substring(0, 60);
           l.moveToBeginning(); made++;
         }
