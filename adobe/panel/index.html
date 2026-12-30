@@ -37,6 +37,14 @@
     <div class="row only-ae"><label data-i="mode"></label>
       <div class="seg" id="mode"><button data-v="layers" data-i="layers"></button><button data-v="single" data-i="single"></button></div>
       <p class="tip" data-i="tip"></p></div>
+    <div class="row" id="kbox"><label data-i="karaoke"></label>
+      <div class="seg" id="kmode"><button data-v="off" data-i="k_off"></button><button data-v="fill" data-i="k_fill"></button><button data-v="word" data-i="k_word"></button><button data-v="both" data-i="k_both"></button></div>
+      <div class="ks" id="kset">
+        <div class="kr" data-k="dim"><span data-i="k_dim"></span><div class="num"><button data-d="-5" data-t="less">&#8722;</button><input type="text" inputmode="numeric" data-t="k_dim"><button data-d="5" data-t="more">+</button></div></div>
+        <div class="kr" id="kcolor"><span data-i="k_color"></span><div class="sw" id="sw"></div></div>
+        <div class="kr" data-k="scale"><span data-i="k_scale"></span><div class="num"><button data-d="-5" data-t="less">&#8722;</button><input type="text" inputmode="numeric" data-t="k_scale"><button data-d="5" data-t="more">+</button></div></div>
+        <div class="kr" data-k="fade"><span data-i="k_fade"></span><div class="num"><button data-d="-50" data-t="less">&#8722;</button><input type="text" inputmode="numeric" data-t="k_fade"><button data-d="50" data-t="more">+</button></div></div>
+      </div></div>
     <div id="cues"></div>
   </section>
   <p class="empty" id="empty" data-i="empty"></p>
