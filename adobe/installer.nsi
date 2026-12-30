@@ -1,6 +1,6 @@
 Unicode true
 !include "MUI2.nsh"
-!define VER "1.2.0"
+!define VER "1.3.0"
 !define ID "uz.ovozmatn.premiere"
 !ifndef SRC
   !define SRC "app"
